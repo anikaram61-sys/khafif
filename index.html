@@ -39,6 +39,7 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 <p data-t="tag"></p>
 <nav>
 <button id="tabImg" aria-selected="true" data-t="tImg"></button>
+<button id="tabFiles" aria-selected="false" data-t="tFiles"></button>
 <button id="tabPdf" aria-selected="false" data-t="tPdf"></button>
 <button id="tabSplit" aria-selected="false" data-t="tSplit"></button>
 <button id="tabQr" aria-selected="false" data-t="tQr"></button>
@@ -53,6 +54,19 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 <button class="full" id="toPdf" disabled data-t="toPdf"></button>
 <p id="i2pMsg" role="status"></p><div id="i2pOut"></div>
 <ul id="imgOut"></ul>
+</section>
+
+<section id="files" hidden>
+<label class="drop"><b data-t="pickAny"></b><input id="anyIn" type="file"></label>
+<label class="row"><span data-t="format"></span><select id="fmt">
+<option value="zip">ZIP</option><option value="gz">GZIP (.gz)</option><option value="tgz">TAR.GZ</option><option value="zz">ZLIB (.zz)</option>
+<option value="jpg" data-t="fJpg"></option><option value="webp" data-t="fWebp"></option>
+<option value="mp4" data-t="fMp4"></option><option value="webm" data-t="fWebm"></option>
+</select></label>
+<label class="row" id="ratioRow" hidden><span data-t="target"></span><select id="ratio"><option value="0.5">50%</option><option value="0.25" selected>25%</option><option value="0.1">10%</option></select></label>
+<p data-t="hint"></p>
+<button class="primary" id="pack" disabled data-t="pack"></button>
+<p id="filesMsg" role="status"></p><div id="filesOut"></div>
 </section>
 
 <section id="pdf" hidden>
@@ -87,10 +101,10 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const T={
-ar:{name:"خفيف",tSplit:"قص PDF",tQr:"رمز QR",tPass:"كلمة سر",toPdf:"حوّل الصور إلى PDF",pickOne:"اختار ملف PDF",pages:"أرقام الصفحات:",cut:"استخرج الصفحات",badRange:"أرقام الصفحات غلط. عدد صفحات الملف: ",qrText:"اكتب نص أو رابط:",mk:"اعمل الرمز",qrLong:"النص طويل كتير",noQr:"أداة QR ما تحمّلت. تأكد من النت وحدّث الصفحة.",len:"الطول:",gen:"ولّد كلمة سر",copy:"انسخ",copied:"انتسخت",other:"English",tag:"أدوات ملفات مجانية. ملفاتك بتبقى على جهازك وما بتنرفع على أي سيرفر.",tImg:"ضغط الصور",tPdf:"دمج PDF",pickImg:"اختار صورة أو أكتر",pickPdf:"اختار ملفين PDF أو أكتر",quality:"الجودة:",size:"أقصى بُعد:",orig:"الحجم الأصلي",compress:"اضغط الصور",merge:"ادمج الملفات",save:"تنزيل",same:"مضغوطة أصلاً، ما صغرت",bad:"ما قدرت أفتح الملف",working:"عم نشتغل…",done:"جاهز",noLib:"أداة الدمج ما تحمّلت. تأكد من النت وحدّث الصفحة.",pdfErr:"ملف تالف أو محمي بكلمة سر: "},
-en:{name:"Khafif",tSplit:"Split PDF",tQr:"QR code",tPass:"Password",toPdf:"Images to PDF",pickOne:"Choose a PDF",pages:"Page numbers:",cut:"Extract pages",badRange:"Invalid page numbers. Pages in file: ",qrText:"Type text or a link:",mk:"Create code",qrLong:"Text is too long",noQr:"The QR tool did not load. Check your connection and reload.",len:"Length:",gen:"Generate password",copy:"Copy",copied:"Copied",other:"العربية",tag:"Free file tools. Your files stay on your device and are never uploaded.",tImg:"Compress images",tPdf:"Merge PDF",pickImg:"Choose one or more images",pickPdf:"Choose two or more PDFs",quality:"Quality:",size:"Longest side:",orig:"Original size",compress:"Compress",merge:"Merge files",save:"Download",same:"Already compressed, not smaller",bad:"Could not open this file",working:"Working…",done:"Ready",noLib:"The merge tool did not load. Check your connection and reload.",pdfErr:"Damaged or password-protected file: "}};
+ar:{name:"خفيف",tFiles:"ضغط الملفات",pickAny:"اختار أي ملف",format:"الصيغة:",target:"الحجم المطلوب من الأصلي (تقريباً):",pack:"اضغط الملف",fJpg:"JPG (للصور)",fWebp:"WebP (للصور)",fMp4:"MP4 (للفيديو، تجريبي)",fWebm:"WebM (للفيديو، تجريبي)",hint:"الفيديو والصور بيصغروا كتير مع نقص بالجودة. النصوص والجداول بتصغر كتير بدون أي نقص. أما الملفات المضغوطة أصلاً (مثل MP4 وJPG وZIP) فما بتصغر تقريباً بصيغ ZIP وGZIP.",notSmaller:"ما صغر الملف. إذا كان فيديو أو صورة، جرّب صيغة الفيديو أو الصور.",noVideo:"ما قدرت أضغط الفيديو على هالمتصفح. جرّب Chrome محدّث أو الصيغة التانية.",tooBig:"الملف أكبر من 4 جيجا، وصيغة ZIP هون ما بتتحمله.",noZip:"متصفحك قديم وما بيدعم الضغط. حدّثه.",tSplit:"قص PDF",tQr:"رمز QR",tPass:"كلمة سر",toPdf:"حوّل الصور إلى PDF",pickOne:"اختار ملف PDF",pages:"أرقام الصفحات:",cut:"استخرج الصفحات",badRange:"أرقام الصفحات غلط. عدد صفحات الملف: ",qrText:"اكتب نص أو رابط:",mk:"اعمل الرمز",qrLong:"النص طويل كتير",noQr:"أداة QR ما تحمّلت. تأكد من النت وحدّث الصفحة.",len:"الطول:",gen:"ولّد كلمة سر",copy:"انسخ",copied:"انتسخت",other:"English",tag:"أدوات ملفات مجانية. ملفاتك بتبقى على جهازك وما بتنرفع على أي سيرفر.",tImg:"ضغط الصور",tPdf:"دمج PDF",pickImg:"اختار صورة أو أكتر",pickPdf:"اختار ملفين PDF أو أكتر",quality:"الجودة:",size:"أقصى بُعد:",orig:"الحجم الأصلي",compress:"اضغط الصور",merge:"ادمج الملفات",save:"تنزيل",same:"مضغوطة أصلاً، ما صغرت",bad:"ما قدرت أفتح الملف",working:"عم نشتغل…",done:"جاهز",noLib:"أداة الدمج ما تحمّلت. تأكد من النت وحدّث الصفحة.",pdfErr:"ملف تالف أو محمي بكلمة سر: "},
+en:{name:"Khafif",tFiles:"Compress files",pickAny:"Choose any file",format:"Format:",target:"Target size, share of original (approx.):",pack:"Compress file",fJpg:"JPG (images)",fWebp:"WebP (images)",fMp4:"MP4 (video, beta)",fWebm:"WebM (video, beta)",hint:"Video and images shrink a lot, with some quality loss. Text and tables shrink a lot with no loss. Already compressed files (MP4, JPG, ZIP) barely shrink as ZIP or GZIP.",notSmaller:"The file did not get smaller. For video or images, try a video or image format.",noVideo:"This browser could not compress the video. Try an up to date Chrome or the other format.",tooBig:"ZIP here does not support files over 4 GB.",noZip:"Your browser does not support compression. Please update it.",tSplit:"Split PDF",tQr:"QR code",tPass:"Password",toPdf:"Images to PDF",pickOne:"Choose a PDF",pages:"Page numbers:",cut:"Extract pages",badRange:"Invalid page numbers. Pages in file: ",qrText:"Type text or a link:",mk:"Create code",qrLong:"Text is too long",noQr:"The QR tool did not load. Check your connection and reload.",len:"Length:",gen:"Generate password",copy:"Copy",copied:"Copied",other:"العربية",tag:"Free file tools. Your files stay on your device and are never uploaded.",tImg:"Compress images",tPdf:"Merge PDF",pickImg:"Choose one or more images",pickPdf:"Choose two or more PDFs",quality:"Quality:",size:"Longest side:",orig:"Original size",compress:"Compress",merge:"Merge files",save:"Download",same:"Already compressed, not smaller",bad:"Could not open this file",working:"Working…",done:"Ready",noLib:"The merge tool did not load. Check your connection and reload.",pdfErr:"Damaged or password-protected file: "}};
 const $=id=>document.getElementById(id);
-let lang=(navigator.language||"ar").startsWith("ar")?"ar":"en",imgs=[],pdfs=[],urls={img:[],pdf:[],i2p:[],split:[],qr:[]};
+let lang=(navigator.language||"ar").startsWith("ar")?"ar":"en",imgs=[],pdfs=[],urls={files:[],img:[],pdf:[],i2p:[],split:[],qr:[]};
 const t=k=>T[lang][k];
 const kb=n=>n<1048576?Math.ceil(n/1024)+" KB":(n/1048576).toFixed(2)+" MB";
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
@@ -100,11 +114,11 @@ function apply(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
   $("lang").textContent=t("other");clear("img",$("imgOut"));clear("pdf",$("pdfOut"));$("pdfMsg").textContent="";list();
-  for(const k of ["i2p","split","qr"]){clear(k,$(k+"Out"));$(k+"Msg").textContent=""}
+  for(const k of ["files","i2p","split","qr"]){clear(k,$(k+"Out"));$(k+"Msg").textContent=""}
   $("qrC").hidden=true;
 }
 $("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";apply()};
-const tabs={tabImg:"img",tabPdf:"pdf",tabSplit:"split",tabQr:"qr",tabPass:"pass"};
+const tabs={tabImg:"img",tabFiles:"files",tabPdf:"pdf",tabSplit:"split",tabQr:"qr",tabPass:"pass"};
 for(const btn in tabs) $(btn).onclick=()=>{
   for(const b in tabs){$(tabs[b]).hidden=b!==btn;$(b).setAttribute("aria-selected",b===btn)}
 };
@@ -228,6 +242,96 @@ $("gen").onclick=gen;
 $("len").oninput=()=>{$("lv").textContent=$("len").value;gen()};
 $("copy").onclick=async()=>{
   try{await navigator.clipboard.writeText($("pw").value);$("copy").textContent=t("copied")}catch{$("pw").select()}
+};
+const video=()=>["mp4","webm"].includes($("fmt").value);
+const resetFiles=()=>{clear("files",$("filesOut"));$("filesMsg").textContent=""};
+$("anyIn").onchange=()=>{$("pack").disabled=!$("anyIn").files.length;resetFiles()};
+$("fmt").onchange=()=>{$("ratioRow").hidden=!video();resetFiles()};
+$("ratio").onchange=resetFiles;
+
+const squeeze=(blob,type)=>new Response(blob.stream().pipeThrough(new CompressionStream(type))).blob();
+const CRC=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++) n=n&1?0xEDB88320^(n>>>1):n>>>1;return n});
+async function zip(f){
+  if(f.size>=0xFFFFFFFF) throw new Error("tooBig");
+  let crc=-1;
+  const counted=f.stream().pipeThrough(new TransformStream({transform(chunk,c){
+    for(let i=0;i<chunk.length;i++) crc=CRC[(crc^chunk[i])&255]^(crc>>>8);
+    c.enqueue(chunk);
+  }}));
+  const data=await new Response(counted.pipeThrough(new CompressionStream("deflate-raw"))).blob();
+  crc=(crc^-1)>>>0;
+  const name=new TextEncoder().encode(f.name);
+  const rec=(len,fields)=>{const a=new Uint8Array(len),v=new DataView(a.buffer);for(const [o,n,val] of fields) n===2?v.setUint16(o,val,true):v.setUint32(o,val,true);return a};
+  // version, UTF-8 flag, deflate, date 1980-01-01, crc, sizes, name length
+  const common=at=>[[at,2,20],[at+2,2,0x800],[at+4,2,8],[at+8,2,33],[at+10,4,crc],[at+14,4,data.size],[at+18,4,f.size],[at+22,2,name.length]];
+  const local=rec(30,[[0,4,0x04034b50],...common(4)]);
+  const central=rec(46,[[0,4,0x02014b50],[4,2,20],...common(6)]);
+  const offset=30+name.length+data.size;
+  const end=rec(22,[[0,4,0x06054b50],[8,2,1],[10,2,1],[12,4,46+name.length],[16,4,offset]]);
+  return new Blob([local,name,data,central,name,end],{type:"application/zip"});
+}
+function tar(f){
+  const enc=new TextEncoder(),h=new Uint8Array(512),put=(o,str)=>h.set(enc.encode(str),o);
+  const ext=(f.name.match(/\.[A-Za-z0-9]{1,8}$/)||[""])[0];
+  let stem=f.name.slice(0,f.name.length-ext.length);
+  while(enc.encode(stem+ext).length>100) stem=stem.slice(0,-1);
+  const oct=(n,len)=>n.toString(8).padStart(len,"0");
+  put(0,stem+ext);put(100,"0000644");put(108,"0000000");put(116,"0000000");put(124,oct(f.size,11));put(136,oct(Math.floor(f.lastModified/1000),11));
+  put(148,"        ");put(156,"0");put(257,"ustar");put(263,"00");
+  put(148,oct(h.reduce((a,b)=>a+b,0),6)+"\0 ");
+  return new Blob([h,f,new Uint8Array((512-f.size%512)%512+1024)]);
+}
+async function picture(f,type){
+  const i=await load(f),c=el("canvas");c.width=i.width;c.height=i.height;
+  const x=c.getContext("2d");
+  if(type==="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)}
+  x.drawImage(i,0,0);
+  const b=await new Promise(ok=>c.toBlob(ok,type,0.7));
+  if(!b||b.type!==type) throw new Error("bad");
+  return b;
+}
+async function shrinkVideo(f,fmt,ratio){
+  if(!window.VideoEncoder) throw new Error("noVideo");
+  const M=await import("https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm");
+  const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f)});
+  const track=await input.getPrimaryVideoTrack(),secs=await input.computeDuration();
+  if(!track||!secs) throw new Error("bad");
+  const total=f.size*ratio*8/secs;
+  const audio=Math.round(Math.max(32000,Math.min(128000,total*0.15)));
+  const rate=Math.round(Math.max(100000,total-audio));
+  const height=track.getDisplayHeight?await track.getDisplayHeight():track.displayHeight;
+  const video={codec:fmt==="mp4"?"avc":"vp9",bitrate:rate,forceTranscode:true};
+  const cap=rate<900000?480:rate<2500000?720:1080;
+  if(height>cap) video.height=cap;
+  const output=new M.Output({format:fmt==="mp4"?new M.Mp4OutputFormat():new M.WebMOutputFormat(),target:new M.BufferTarget()});
+  const job=await M.Conversion.init({input,output,video,audio:{codec:fmt==="mp4"?"aac":"opus",bitrate:audio,forceTranscode:true}});
+  // Stop instead of silently dropping the sound or the picture
+  if(!job.isValid||job.discardedTracks.length) throw new Error("noVideo");
+  job.onProgress=p=>$("filesMsg").textContent=t("working")+" "+Math.floor(p*100)+"%";
+  await job.execute();
+  return new Blob([output.target.buffer],{type:"video/"+fmt});
+}
+$("pack").onclick=async()=>{
+  const f=$("anyIn").files[0],fmt=$("fmt").value;
+  resetFiles();
+  if(!window.CompressionStream){$("filesMsg").textContent=t("noZip");return}
+  $("files").inert=true;$("lang").disabled=true;$("filesMsg").textContent=t("working");
+  try{
+    const stem=f.name.replace(/\.[^.]+$/,"");let b,name;
+    if(fmt==="zip"){b=await zip(f);name=f.name+".zip"}
+    else if(fmt==="gz"){b=await squeeze(f,"gzip");name=f.name+".gz"}
+    else if(fmt==="tgz"){b=await squeeze(tar(f),"gzip");name=f.name+".tar.gz"}
+    else if(fmt==="zz"){b=await squeeze(f,"deflate");name=f.name+".zz"}
+    else if(fmt==="jpg"){b=await picture(f,"image/jpeg");name=stem+"-small.jpg"}
+    else if(fmt==="webp"){b=await picture(f,"image/webp");name=stem+"-small.webp"}
+    else{b=await shrinkVideo(f,fmt,+$("ratio").value);name=stem+"-small."+fmt}
+    const arrow=lang==="ar"?" ← ":" → ";
+    $("filesMsg").textContent=b.size<f.size?kb(f.size)+arrow+kb(b.size):t("notSmaller");
+    if(b.size<f.size) $("filesOut").append(link("files",b,name));
+  }catch(e){
+    $("filesMsg").textContent=["tooBig","noVideo"].includes(e.message)?t(e.message):video()?t("noVideo"):t("bad");
+  }
+  $("files").inert=false;$("lang").disabled=false;
 };
 apply();gen();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
