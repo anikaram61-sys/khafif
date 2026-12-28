@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خفيف | Khafif</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#14231d;--mute:#5d6d66;--line:#d8e2dd;--acc:#0f7a57;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1714;--card:#18231f;--ink:#e8f1ed;--mute:#9db0a8;--line:#2c3b35;--acc:#4cc79b;--on:#062117}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:2rem;color:var(--acc)}
+p{color:var(--mute)}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+.primary{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700;width:100%}
+button:disabled{opacity:.45;cursor:default}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+nav button[aria-selected=true]{border-color:var(--acc);color:var(--acc);font-weight:700}
+.drop{display:block;border:2px dashed var(--line);border-radius:16px;padding:28px 12px;text-align:center;background:var(--card);cursor:pointer}
+.drop input{display:block;margin:12px auto 0;max-width:100%}
+label.row{display:block;margin:14px 0}
+input[type=range],select{width:100%;accent-color:var(--acc)}
+select{font:inherit;padding:8px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+ul{list-style:none;padding:0}
+li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;gap:8px;align-items:center}
+li span{flex:1;min-width:0;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1 data-t="name"></h1><button id="lang"></button></header>
+<p data-t="tag"></p>
+<nav>
+<button id="tabImg" aria-selected="true" data-t="tImg"></button>
+<button id="tabPdf" aria-selected="false" data-t="tPdf"></button>
+</nav>
+
+<section id="img">
+<label class="drop"><b data-t="pickImg"></b><input id="imgIn" type="file" accept="image/*" multiple></label>
+<label class="row"><span data-t="quality"></span> <b id="qv">70%</b><input id="q" type="range" min="30" max="95" value="70"></label>
+<label class="row"><span data-t="size"></span><select id="max"><option value="0" data-t="orig"></option><option value="2048">2048 px</option><option value="1280" selected>1280 px</option><option value="800">800 px</option></select></label>
+<button class="primary" id="go" disabled data-t="compress"></button>
+<ul id="imgOut"></ul>
+</section>
+
+<section id="pdf" hidden>
+<label class="drop"><b data-t="pickPdf"></b><input id="pdfIn" type="file" accept="application/pdf" multiple></label>
+<ul id="pdfList"></ul>
+<button class="primary" id="merge" disabled data-t="merge"></button>
+<p id="pdfMsg" role="status"></p>
+<div id="pdfOut"></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+const T={
+ar:{name:"خفيف",other:"English",tag:"أدوات ملفات مجانية. ملفاتك بتبقى على جهازك وما بتنرفع على أي سيرفر.",tImg:"ضغط الصور",tPdf:"دمج PDF",pickImg:"اختار صورة أو أكتر",pickPdf:"اختار ملفين PDF أو أكتر",quality:"الجودة:",size:"أقصى بُعد:",orig:"الحجم الأصلي",compress:"اضغط الصور",merge:"ادمج الملفات",save:"تنزيل",same:"مضغوطة أصلاً، ما صغرت",bad:"ما قدرت أفتح الملف",working:"عم نشتغل…",done:"جاهز",noLib:"أداة الدمج ما تحمّلت. تأكد من النت وحدّث الصفحة.",pdfErr:"ملف تالف أو محمي بكلمة سر: "},
+en:{name:"Khafif",other:"العربية",tag:"Free file tools. Your files stay on your device and are never uploaded.",tImg:"Compress images",tPdf:"Merge PDF",pickImg:"Choose one or more images",pickPdf:"Choose two or more PDFs",quality:"Quality:",size:"Longest side:",orig:"Original size",compress:"Compress",merge:"Merge files",save:"Download",same:"Already compressed, not smaller",bad:"Could not open this file",working:"Working…",done:"Ready",noLib:"The merge tool did not load. Check your connection and reload.",pdfErr:"Damaged or password-protected file: "}};
+const $=id=>document.getElementById(id);
+let lang=(navigator.language||"ar").startsWith("ar")?"ar":"en",imgs=[],pdfs=[],urls={img:[],pdf:[]};
+const t=k=>T[lang][k];
+const kb=n=>n<1048576?Math.ceil(n/1024)+" KB":(n/1048576).toFixed(2)+" MB";
+function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
+function clear(k,node){urls[k].forEach(URL.revokeObjectURL);urls[k]=[];node.replaceChildren()}
+function link(k,blob,name){const a=el("a",t("save"));a.className="btn";a.href=URL.createObjectURL(blob);urls[k].push(a.href);a.download=name;return a}
+function apply(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  $("lang").textContent=t("other");clear("img",$("imgOut"));clear("pdf",$("pdfOut"));$("pdfMsg").textContent="";list();
+}
+$("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";apply()};
+for(const [btn,sec] of [["tabImg","img"],["tabPdf","pdf"]]) $(btn).onclick=()=>{
+  for(const [b,s] of [["tabImg","img"],["tabPdf","pdf"]]){$(s).hidden=s!==sec;$(b).setAttribute("aria-selected",s===sec)}
+};
+$("q").oninput=()=>$("qv").textContent=$("q").value+"%";
+$("imgIn").onchange=e=>{imgs=[...e.target.files];$("go").disabled=!imgs.length;clear("img",$("imgOut"))};
+function load(file){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
+$("go").onclick=async()=>{
+  $("go").disabled=$("imgIn").disabled=$("lang").disabled=true;clear("img",$("imgOut"));
+  for(const f of imgs){
+    const li=el("li"),s=el("span",f.name+" · "+t("working"));li.append(s);$("imgOut").append(li);
+    try{
+      const i=await load(f),m=+$("max").value,r=m?Math.min(1,m/Math.max(i.width,i.height)):1;
+      const c=el("canvas");c.width=Math.max(1,Math.round(i.width*r));c.height=Math.max(1,Math.round(i.height*r));
+      const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+      const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",$("q").value/100));
+      if(!b) throw 0;
+      if(b.size>=f.size){s.textContent=f.name+" · "+t("same");continue}
+      s.textContent=f.name+" · "+kb(f.size)+" ← "+kb(b.size);
+      if(lang==="en") s.textContent=f.name+" · "+kb(f.size)+" → "+kb(b.size);
+      li.append(link("img",b,f.name.replace(/\.[^.]+$/,"")+"-small.jpg"));
+    }catch{s.textContent=f.name+" · "+t("bad")}
+  }
+  $("go").disabled=$("imgIn").disabled=$("lang").disabled=false;
+};
+function list(){
+  $("pdfList").replaceChildren(...pdfs.map((f,n)=>{
+    const li=el("li");li.append(el("span",(n+1)+". "+f.name));
+    for(const [sym,act,off] of [["↑",()=>[pdfs[n-1],pdfs[n]]=[pdfs[n],pdfs[n-1]],n===0],["✕",()=>pdfs.splice(n,1),false]]){
+      const b=el("button",sym);b.disabled=off;b.onclick=()=>{act();clear("pdf",$("pdfOut"));$("pdfMsg").textContent="";list()};li.append(b);
+    }
+    return li;
+  }));
+  $("merge").disabled=pdfs.length<2;
+}
+$("pdfIn").onchange=e=>{pdfs.push(...e.target.files);e.target.value="";clear("pdf",$("pdfOut"));$("pdfMsg").textContent="";list()};
+$("merge").onclick=async()=>{
+  if(!window.PDFLib){$("pdfMsg").textContent=t("noLib");return}
+  const files=[...pdfs];let cur="";
+  $("pdf").inert=true;$("lang").disabled=true;clear("pdf",$("pdfOut"));$("pdfMsg").textContent=t("working");
+  try{
+    const out=await PDFLib.PDFDocument.create();
+    for(const f of files){
+      cur=f.name;const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());
+      (await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));
+    }
+    const b=new Blob([await out.save()],{type:"application/pdf"});
+    $("pdfOut").append(link("pdf",b,"merged.pdf"));$("pdfMsg").textContent=t("done")+" · "+kb(b.size);
+  }catch{$("pdfMsg").textContent=t("pdfErr")+cur}
+  $("pdf").inert=false;$("lang").disabled=false;
+};
+apply();
+</script>
+</body>
+</html>
