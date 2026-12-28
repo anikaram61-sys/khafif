@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خفيف | Khafif</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f7a57">
 <style>
 :root{--bg:#f3f6f4;--card:#fff;--ink:#14231d;--mute:#5d6d66;--line:#d8e2dd;--acc:#0f7a57;--on:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1714;--card:#18231f;--ink:#e8f1ed;--mute:#9db0a8;--line:#2c3b35;--acc:#4cc79b;--on:#062117}}
@@ -17,7 +20,7 @@ button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);col
 .primary{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700;width:100%}
 button:disabled{opacity:.45;cursor:default}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}nav button{flex:1 1 30%}
-input[type=text],textarea{width:100%;font:inherit;padding:10px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+input[type=text],input[type=password],textarea{width:100%;font:inherit;padding:10px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 canvas#qrC{max-width:100%;background:#fff;border-radius:12px;margin:12px 0;display:block}
 #pw{direction:ltr;font-family:monospace;font-size:1.1rem;text-align:center;margin:12px 0}
 .full{width:100%;margin-top:8px}
@@ -66,6 +69,7 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 <option value="mp4" data-t="fMp4"></option><option value="webm" data-t="fWebm"></option>
 </select></label>
 <label class="row" id="ratioRow" hidden><span data-t="target"></span><select id="ratio"><option value="0.5">50%</option><option value="0.25" selected>25%</option><option value="0.1">10%</option></select></label>
+<label class="row" id="lockRow"><span data-t="lock"></span><input id="lock" type="text" dir="ltr" autocomplete="off"></label>
 <p data-t="hint"></p>
 <button class="primary" id="pack" disabled data-t="pack"></button>
 <p id="filesMsg" role="status"></p><div id="filesOut"></div>
@@ -76,7 +80,7 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 <label class="row"><span data-t="pwd"></span><input id="arcPw" type="text" dir="ltr" autocomplete="off"></label>
 <p data-t="openHint"></p>
 <button class="primary" id="unpack" disabled data-t="unpack"></button>
-<p id="openMsg" role="status"></p><ul id="openOut"></ul>
+<p id="openMsg" role="status"></p><button class="full" id="saveAll" hidden data-t="saveAll"></button><ul id="openOut"></ul>
 </section>
 
 <section id="pdf" hidden>
@@ -111,16 +115,26 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const T={
-ar:{name:"خفيف",tOpen:"فك الضغط",pickArc:"اختار ملف مضغوط",pwd:"كلمة السر (لملفات RAR المحمية فقط):",unpack:"فك الضغط",openHint:"الصيغ: ZIP وRAR وGZIP وTAR وTAR.GZ وZLIB. أما الصور والفيديو المصغّرين فبيفتحوا متل ما هنن، وما بترجع جودتهم الأصلية.",files:"عدد الملفات: ",unknown:"صيغة غير مدعومة.",broken:"ما قدرت أفك الملف. ممكن يكون تالف، أو محمي بكلمة سر غلط، أو من نوع غير مدعوم.",ready:"✓ جاهز للعمل بلا نت",saving:"عم نحفظ الأدوات على جهازك لتشتغل بلا نت…",tFiles:"ضغط الملفات",pickAny:"اختار أي ملف",format:"الصيغة:",target:"الحجم المطلوب من الأصلي (تقريباً):",pack:"اضغط الملف",fJpg:"JPG (للصور)",fWebp:"WebP (للصور)",fMp4:"MP4 (للفيديو، تجريبي)",fWebm:"WebM (للفيديو، تجريبي)",hint:"الفيديو والصور بيصغروا كتير مع نقص بالجودة. النصوص والجداول بتصغر كتير بدون أي نقص. أما الملفات المضغوطة أصلاً (مثل MP4 وJPG وZIP) فما بتصغر تقريباً بصيغ ZIP وGZIP.",notSmaller:"ما صغر الملف. إذا كان فيديو أو صورة، جرّب صيغة الفيديو أو الصور.",noVideo:"ما قدرت أضغط الفيديو على هالمتصفح. جرّب Chrome محدّث أو الصيغة التانية.",tooBig:"الملف أكبر من 4 جيجا، وصيغة ZIP هون ما بتتحمله.",noZip:"متصفحك قديم وما بيدعم الضغط. حدّثه.",tSplit:"قص PDF",tQr:"رمز QR",tPass:"كلمة سر",toPdf:"حوّل الصور إلى PDF",pickOne:"اختار ملف PDF",pages:"أرقام الصفحات:",cut:"استخرج الصفحات",badRange:"أرقام الصفحات غلط. عدد صفحات الملف: ",qrText:"اكتب نص أو رابط:",mk:"اعمل الرمز",qrLong:"النص طويل كتير",noQr:"أداة QR ما تحمّلت. تأكد من النت وحدّث الصفحة.",len:"الطول:",gen:"ولّد كلمة سر",copy:"انسخ",copied:"انتسخت",other:"English",tag:"أدوات ملفات مجانية. ملفاتك بتبقى على جهازك وما بتنرفع على أي سيرفر.",tImg:"ضغط الصور",tPdf:"دمج PDF",pickImg:"اختار صورة أو أكتر",pickPdf:"اختار ملفين PDF أو أكتر",quality:"الجودة:",size:"أقصى بُعد:",orig:"الحجم الأصلي",compress:"اضغط الصور",merge:"ادمج الملفات",save:"تنزيل",same:"مضغوطة أصلاً، ما صغرت",bad:"ما قدرت أفتح الملف",working:"عم نشتغل…",done:"جاهز",noLib:"أداة الدمج ما تحمّلت. تأكد من النت وحدّث الصفحة.",pdfErr:"ملف تالف أو محمي بكلمة سر: "},
-en:{name:"Khafif",tOpen:"Extract",pickArc:"Choose a compressed file",pwd:"Password (protected RAR files only):",unpack:"Extract",openHint:"Formats: ZIP, RAR, GZIP, TAR, TAR.GZ and ZLIB. Shrunk images and videos open as they are; their original quality cannot be restored.",files:"Files: ",unknown:"Unsupported format.",broken:"Could not extract. The file may be damaged, have a wrong password, or be an unsupported kind.",ready:"✓ Ready to work offline",saving:"Saving the tools on your device for offline use…",tFiles:"Compress files",pickAny:"Choose any file",format:"Format:",target:"Target size, share of original (approx.):",pack:"Compress file",fJpg:"JPG (images)",fWebp:"WebP (images)",fMp4:"MP4 (video, beta)",fWebm:"WebM (video, beta)",hint:"Video and images shrink a lot, with some quality loss. Text and tables shrink a lot with no loss. Already compressed files (MP4, JPG, ZIP) barely shrink as ZIP or GZIP.",notSmaller:"The file did not get smaller. For video or images, try a video or image format.",noVideo:"This browser could not compress the video. Try an up to date Chrome or the other format.",tooBig:"ZIP here does not support files over 4 GB.",noZip:"Your browser does not support compression. Please update it.",tSplit:"Split PDF",tQr:"QR code",tPass:"Password",toPdf:"Images to PDF",pickOne:"Choose a PDF",pages:"Page numbers:",cut:"Extract pages",badRange:"Invalid page numbers. Pages in file: ",qrText:"Type text or a link:",mk:"Create code",qrLong:"Text is too long",noQr:"The QR tool did not load. Check your connection and reload.",len:"Length:",gen:"Generate password",copy:"Copy",copied:"Copied",other:"العربية",tag:"Free file tools. Your files stay on your device and are never uploaded.",tImg:"Compress images",tPdf:"Merge PDF",pickImg:"Choose one or more images",pickPdf:"Choose two or more PDFs",quality:"Quality:",size:"Longest side:",orig:"Original size",compress:"Compress",merge:"Merge files",save:"Download",same:"Already compressed, not smaller",bad:"Could not open this file",working:"Working…",done:"Ready",noLib:"The merge tool did not load. Check your connection and reload.",pdfErr:"Damaged or password-protected file: "}};
+ar:{name:"خفيف",tOpen:"فك الضغط",pickArc:"اختار ملف مضغوط",pwd:"كلمة السر (إذا الملف محمي):",lock:"كلمة سر لحماية الملف (اختياري، لصيغة ZIP):",lockBig:"الحماية بكلمة سر متاحة لملفات حتى 500 ميغا.",badPw:"كلمة السر غلط أو ناقصة.",saveAll:"احفظ الكل بمجلد…",saved:"انحفظ ✓",saveFail:"ما قدرت أحفظ كل الملفات. جرّب مجلد تاني.",unpack:"فك الضغط",openHint:"الصيغ: ZIP وRAR وGZIP وTAR وTAR.GZ وZLIB. أما الصور والفيديو المصغّرين فبيفتحوا متل ما هنن، وما بترجع جودتهم الأصلية.",files:"عدد الملفات: ",unknown:"صيغة غير مدعومة.",broken:"ما قدرت أفك الملف. ممكن يكون تالف، أو محمي بكلمة سر غلط، أو من نوع غير مدعوم.",ready:"✓ جاهز للعمل بلا نت",saving:"عم نحفظ الأدوات على جهازك لتشتغل بلا نت…",tFiles:"ضغط الملفات",pickAny:"اختار أي ملف",format:"الصيغة:",target:"الحجم المطلوب من الأصلي (تقريباً):",pack:"اضغط الملف",fJpg:"JPG (للصور)",fWebp:"WebP (للصور)",fMp4:"MP4 (للفيديو، تجريبي)",fWebm:"WebM (للفيديو، تجريبي)",hint:"الفيديو والصور بيصغروا كتير مع نقص بالجودة. النصوص والجداول بتصغر كتير بدون أي نقص. أما الملفات المضغوطة أصلاً (مثل MP4 وJPG وZIP) فما بتصغر تقريباً بصيغ ZIP وGZIP.",notSmaller:"ما صغر الملف. إذا كان فيديو أو صورة، جرّب صيغة الفيديو أو الصور.",noVideo:"ما قدرت أضغط الفيديو على هالمتصفح. جرّب Chrome محدّث أو الصيغة التانية.",tooBig:"الملف أكبر من 4 جيجا، وصيغة ZIP هون ما بتتحمله.",noZip:"متصفحك قديم وما بيدعم الضغط. حدّثه.",tSplit:"قص PDF",tQr:"رمز QR",tPass:"كلمة سر",toPdf:"حوّل الصور إلى PDF",pickOne:"اختار ملف PDF",pages:"أرقام الصفحات:",cut:"استخرج الصفحات",badRange:"أرقام الصفحات غلط. عدد صفحات الملف: ",qrText:"اكتب نص أو رابط:",mk:"اعمل الرمز",qrLong:"النص طويل كتير",noQr:"أداة QR ما تحمّلت. تأكد من النت وحدّث الصفحة.",len:"الطول:",gen:"ولّد كلمة سر",copy:"انسخ",copied:"انتسخت",other:"English",tag:"أدوات ملفات مجانية. ملفاتك بتبقى على جهازك وما بتنرفع على أي سيرفر.",tImg:"ضغط الصور",tPdf:"دمج PDF",pickImg:"اختار صورة أو أكتر",pickPdf:"اختار ملفين PDF أو أكتر",quality:"الجودة:",size:"أقصى بُعد:",orig:"الحجم الأصلي",compress:"اضغط الصور",merge:"ادمج الملفات",save:"حفظ…",same:"مضغوطة أصلاً، ما صغرت",bad:"ما قدرت أفتح الملف",working:"عم نشتغل…",done:"جاهز",noLib:"أداة الدمج ما تحمّلت. تأكد من النت وحدّث الصفحة.",pdfErr:"ملف تالف أو محمي بكلمة سر: "},
+en:{name:"Khafif",tOpen:"Extract",pickArc:"Choose a compressed file",pwd:"Password (if the file is protected):",lock:"Password to protect the file (optional, ZIP):",lockBig:"Password protection works for files up to 500 MB.",badPw:"Wrong or missing password.",saveAll:"Save all to a folder…",saved:"Saved ✓",saveFail:"Could not save all files. Try another folder.",unpack:"Extract",openHint:"Formats: ZIP, RAR, GZIP, TAR, TAR.GZ and ZLIB. Shrunk images and videos open as they are; their original quality cannot be restored.",files:"Files: ",unknown:"Unsupported format.",broken:"Could not extract. The file may be damaged, have a wrong password, or be an unsupported kind.",ready:"✓ Ready to work offline",saving:"Saving the tools on your device for offline use…",tFiles:"Compress files",pickAny:"Choose any file",format:"Format:",target:"Target size, share of original (approx.):",pack:"Compress file",fJpg:"JPG (images)",fWebp:"WebP (images)",fMp4:"MP4 (video, beta)",fWebm:"WebM (video, beta)",hint:"Video and images shrink a lot, with some quality loss. Text and tables shrink a lot with no loss. Already compressed files (MP4, JPG, ZIP) barely shrink as ZIP or GZIP.",notSmaller:"The file did not get smaller. For video or images, try a video or image format.",noVideo:"This browser could not compress the video. Try an up to date Chrome or the other format.",tooBig:"ZIP here does not support files over 4 GB.",noZip:"Your browser does not support compression. Please update it.",tSplit:"Split PDF",tQr:"QR code",tPass:"Password",toPdf:"Images to PDF",pickOne:"Choose a PDF",pages:"Page numbers:",cut:"Extract pages",badRange:"Invalid page numbers. Pages in file: ",qrText:"Type text or a link:",mk:"Create code",qrLong:"Text is too long",noQr:"The QR tool did not load. Check your connection and reload.",len:"Length:",gen:"Generate password",copy:"Copy",copied:"Copied",other:"العربية",tag:"Free file tools. Your files stay on your device and are never uploaded.",tImg:"Compress images",tPdf:"Merge PDF",pickImg:"Choose one or more images",pickPdf:"Choose two or more PDFs",quality:"Quality:",size:"Longest side:",orig:"Original size",compress:"Compress",merge:"Merge files",save:"Save…",same:"Already compressed, not smaller",bad:"Could not open this file",working:"Working…",done:"Ready",noLib:"The merge tool did not load. Check your connection and reload.",pdfErr:"Damaged or password-protected file: "}};
 const $=id=>document.getElementById(id);
 let lang=(navigator.language||"ar").startsWith("ar")?"ar":"en",imgs=[],pdfs=[],urls={open:[],files:[],img:[],pdf:[],i2p:[],split:[],qr:[]};
 const t=k=>T[lang][k];
 const kb=n=>n<1048576?Math.ceil(n/1024)+" KB":(n/1048576).toFixed(2)+" MB";
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
 function clear(k,node){urls[k].forEach(URL.revokeObjectURL);urls[k]=[];node.replaceChildren()}
-function link(k,blob,name){const a=el("a",t("save"));a.className="btn";a.href=URL.createObjectURL(blob);urls[k].push(a.href);a.download=name;return a}
-function save(box,a){box.append(a);a.click()}
+function link(k,blob,name){const a=el("a",t("save"));a.className="btn";a.href=URL.createObjectURL(blob);urls[k].push(a.href);a.download=name;
+  // Where the browser allows it, ask where to save; elsewhere this is a normal download
+  a.onclick=async e=>{
+    if(!window.showSaveFilePicker) return;
+    e.preventDefault();
+    try{
+      const w=await (await showSaveFilePicker({suggestedName:name})).createWritable();
+      await blob.stream().pipeTo(w);a.textContent=t("saved");
+    }catch(err){if(err.name!=="AbortError"){a.onclick=null;a.click()}}
+  };
+  return a}
+function save(box,a){box.append(a)}
 let offlineState="";
 const showOffline=()=>$("offline").textContent=offlineState?t(offlineState):"";
 function apply(){
@@ -260,29 +274,87 @@ $("copy").onclick=async()=>{
 const video=()=>["mp4","webm"].includes($("fmt").value);
 const resetFiles=()=>{clear("files",$("filesOut"));$("filesMsg").textContent=""};
 $("anyIn").onchange=()=>{$("pack").disabled=!$("anyIn").files.length;resetFiles()};
-$("fmt").onchange=()=>{$("ratioRow").hidden=!video();resetFiles()};
+$("fmt").onchange=()=>{$("ratioRow").hidden=!video();$("lockRow").hidden=$("fmt").value!=="zip";resetFiles()};
 $("ratio").onchange=resetFiles;
 
 const squeeze=(blob,type)=>new Response(blob.stream().pipeThrough(new CompressionStream(type))).blob();
 const CRC=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++) n=n&1?0xEDB88320^(n>>>1):n>>>1;return n});
-async function zip(f){
+const SBOX=new Uint8Array(256),T0=new Uint32Array(256),T1=new Uint32Array(256),T2=new Uint32Array(256),T3=new Uint32Array(256);
+{
+  const x2=a=>(a<<1^(a&128?0x11b:0))&255;
+  for(let i=0,p=1,q=1;i<255;i++){
+    p=p^x2(p);
+    q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&128) q^=9;
+    const r=n=>(q<<n|q>>>8-n)&255;
+    SBOX[p]=q^r(1)^r(2)^r(3)^r(4)^0x63;
+  }
+  SBOX[0]=0x63;
+  for(let i=0;i<256;i++){
+    const s=SBOX[i],d=x2(s),w=(d<<24|s<<16|s<<8|d^s)>>>0;
+    T0[i]=w;T1[i]=w>>>8|w<<24;T2[i]=w>>>16|w<<16;T3[i]=w>>>24|w<<8;
+  }
+}
+const sub=w=>(SBOX[w>>>24]<<24|SBOX[w>>>16&255]<<16|SBOX[w>>>8&255]<<8|SBOX[w&255])>>>0;
+// AES-256 counter mode with the little-endian counter that ZIP uses
+function ctr(key,data){
+  const k=new Uint32Array(60),kv=new DataView(key.buffer,key.byteOffset,32);
+  for(let i=0;i<8;i++) k[i]=kv.getUint32(i*4);
+  for(let i=8,rc=1;i<60;i++){
+    let w=k[i-1];
+    if(i%8===0){w=sub(w<<8|w>>>24)^rc<<24;rc<<=1} else if(i%8===4) w=sub(w);
+    k[i]=k[i-8]^w;
+  }
+  const block=new Uint8Array(16),bv=new DataView(block.buffer),ks=new Uint8Array(16),ov=new DataView(ks.buffer),out=new Uint8Array(data.length);
+  for(let p=0,n=1;p<data.length;p+=16,n++){
+    bv.setUint32(0,n,true);
+    let a=bv.getUint32(0)^k[0],b=k[1],c=k[2],d=k[3],j=4;
+    for(let r=1;r<14;r++,j+=4){
+      const e=T0[a>>>24]^T1[b>>>16&255]^T2[c>>>8&255]^T3[d&255]^k[j],f=T0[b>>>24]^T1[c>>>16&255]^T2[d>>>8&255]^T3[a&255]^k[j+1],
+        g=T0[c>>>24]^T1[d>>>16&255]^T2[a>>>8&255]^T3[b&255]^k[j+2],h=T0[d>>>24]^T1[a>>>16&255]^T2[b>>>8&255]^T3[c&255]^k[j+3];
+      a=e;b=f;c=g;d=h;
+    }
+    const last=(w,x,y,z)=>SBOX[w>>>24]<<24|SBOX[x>>>16&255]<<16|SBOX[y>>>8&255]<<8|SBOX[z&255];
+    ov.setUint32(0,last(a,b,c,d)^k[56]);ov.setUint32(4,last(b,c,d,a)^k[57]);ov.setUint32(8,last(c,d,a,b)^k[58]);ov.setUint32(12,last(d,a,b,c)^k[59]);
+    for(let i=0;i<16&&p+i<data.length;i++) out[p+i]=data[p+i]^ks[i];
+  }
+  return out;
+}
+async function keys(password,salt,strength){
+  const len=8+8*strength; // 16, 24 or 32 bytes
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+  const all=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-1",salt,iterations:1000},base,(len*2+2)*8));
+  return {enc:all.slice(0,len),mac:all.slice(len,len*2),check:all.slice(len*2)};
+}
+async function tag(mac,data){
+  const key=await crypto.subtle.importKey("raw",mac,{name:"HMAC",hash:"SHA-1"},false,["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC",key,data)).slice(0,10);
+}
+async function zip(f,password){
+  if(password&&f.size>500*1048576) throw new Error("lockBig");
   if(f.size>=0xFFFFFFFF) throw new Error("tooBig");
   let crc=-1;
   const counted=f.stream().pipeThrough(new TransformStream({transform(chunk,c){
     for(let i=0;i<chunk.length;i++) crc=CRC[(crc^chunk[i])&255]^(crc>>>8);
     c.enqueue(chunk);
   }}));
-  const data=await new Response(counted.pipeThrough(new CompressionStream("deflate-raw"))).blob();
+  let data=await new Response(counted.pipeThrough(new CompressionStream("deflate-raw"))).blob();
   crc=(crc^-1)>>>0;
   const name=new TextEncoder().encode(f.name);
   const rec=(len,fields)=>{const a=new Uint8Array(len),v=new DataView(a.buffer);for(const [o,n,val] of fields) n===2?v.setUint16(o,val,true):v.setUint32(o,val,true);return a};
   // version, UTF-8 flag, deflate, date 1980-01-01, crc, sizes, name length
-  const common=at=>[[at,2,20],[at+2,2,0x800],[at+4,2,8],[at+8,2,33],[at+10,4,crc],[at+14,4,data.size],[at+18,4,f.size],[at+22,2,name.length]];
+  let extra=new Uint8Array(0);
+  if(password){
+    const salt=crypto.getRandomValues(new Uint8Array(16)),k=await keys(password,salt,3);
+    const secret=ctr(k.enc,new Uint8Array(await data.arrayBuffer()));
+    data=new Blob([salt,k.check,secret,await tag(k.mac,secret)]);
+    extra=new Uint8Array([1,0x99,7,0,2,0,65,69,3,8,0]);crc=0;
+  }
+  const common=at=>[[at,2,password?51:20],[at+2,2,password?0x801:0x800],[at+4,2,password?99:8],[at+8,2,33],[at+10,4,crc],[at+14,4,data.size],[at+18,4,f.size],[at+22,2,name.length],[at+24,2,extra.length]];
   const local=rec(30,[[0,4,0x04034b50],...common(4)]);
   const central=rec(46,[[0,4,0x02014b50],[4,2,20],...common(6)]);
-  const offset=30+name.length+data.size;
-  const end=rec(22,[[0,4,0x06054b50],[8,2,1],[10,2,1],[12,4,46+name.length],[16,4,offset]]);
-  return new Blob([local,name,data,central,name,end],{type:"application/zip"});
+  const offset=30+name.length+extra.length+data.size;
+  const end=rec(22,[[0,4,0x06054b50],[8,2,1],[10,2,1],[12,4,46+name.length+extra.length],[16,4,offset]]);
+  return new Blob([local,name,extra,data,central,name,extra,end],{type:"application/zip"});
 }
 function tar(f){
   const enc=new TextEncoder(),h=new Uint8Array(512),put=(o,str)=>h.set(enc.encode(str),o);
@@ -332,7 +404,7 @@ $("pack").onclick=async()=>{
   $("files").inert=true;$("lang").disabled=true;$("filesMsg").textContent=t("working");
   try{
     const stem=f.name.replace(/\.[^.]+$/,"");let b,name;
-    if(fmt==="zip"){b=await zip(f);name=f.name+".zip"}
+    if(fmt==="zip"){b=await zip(f,$("lock").value);name=f.name+".zip"}
     else if(fmt==="gz"){b=await squeeze(f,"gzip");name=f.name+".gz"}
     else if(fmt==="tgz"){b=await squeeze(tar(f),"gzip");name=f.name+".tar.gz"}
     else if(fmt==="zz"){b=await squeeze(f,"deflate");name=f.name+".zz"}
@@ -341,14 +413,16 @@ $("pack").onclick=async()=>{
     else{b=await shrinkVideo(f,fmt,+$("ratio").value);name=stem+"-small."+fmt}
     const arrow=lang==="ar"?" ← ":" → ";
     $("filesMsg").textContent=b.size<f.size?kb(f.size)+arrow+kb(b.size):t("notSmaller");
-    if(b.size<f.size) save($("filesOut"),link("files",b,name));
+    const keep=b.size<f.size||(fmt==="zip"&&$("lock").value);
+    if(keep) $("filesMsg").textContent=kb(f.size)+arrow+kb(b.size);
+    if(keep) save($("filesOut"),link("files",b,name));
   }catch(e){
-    $("filesMsg").textContent=["tooBig","noVideo"].includes(e.message)?t(e.message):video()?t("noVideo"):t("bad");
+    $("filesMsg").textContent=["tooBig","noVideo","lockBig"].includes(e.message)?t(e.message):video()?t("noVideo"):t("bad");
   }
   $("files").inert=false;$("lang").disabled=false;
 };
 const inflate=(blob,type)=>new Response(blob.stream().pipeThrough(new DecompressionStream(type))).blob();
-async function unzip(f){
+async function unzip(f,password){
   const view=async(a,b)=>new DataView(await f.slice(a,b).arrayBuffer());
   const from=Math.max(0,f.size-65557),tail=await view(from,f.size);
   let e=tail.byteLength-22;while(e>=0&&tail.getUint32(e,true)!==0x06054b50) e--;
@@ -357,17 +431,30 @@ async function unzip(f){
   if(count===0xFFFF||start===0xFFFFFFFF) throw new Error("broken"); // ZIP64
   const dir=await view(start,start+len),out=[];
   for(let n=0,p=0;n<count;n++){
-    const flags=dir.getUint16(p+8,true),method=dir.getUint16(p+10,true),crc=dir.getUint32(p+16,true),size=dir.getUint32(p+20,true),nl=dir.getUint16(p+28,true),at=dir.getUint32(p+42,true);
+    const flags=dir.getUint16(p+8,true);let method=dir.getUint16(p+10,true),crc=dir.getUint32(p+16,true),size=dir.getUint32(p+20,true),nl=dir.getUint16(p+28,true),at=dir.getUint32(p+42,true);
     const name=new TextDecoder().decode(new Uint8Array(dir.buffer,p+46,nl));
+    let strength=0,real=0;
+    for(let x=p+46+nl,stop=x+dir.getUint16(p+30,true);x+4<=stop;x+=4+dir.getUint16(x+2,true))
+      if(dir.getUint16(x,true)===0x9901){strength=dir.getUint8(x+8);real=dir.getUint16(x+9,true)}
     p+=46+nl+dir.getUint16(p+30,true)+dir.getUint16(p+32,true);
     if(name.endsWith("/")) continue;
-    if(flags&1||(method!==0&&method!==8)) throw new Error("broken");
+    const locked=method===99&&strength>=1&&strength<=3;
+    if(locked) method=real;
+    if((flags&1&&!locked)||(method!==0&&method!==8)) throw new Error("broken");
     const head=await view(at,at+30),data=at+30+head.getUint16(26,true)+head.getUint16(28,true);
     let blob=f.slice(data,data+size);
+    if(locked){
+      if(!password) throw new Error("badPw");
+      const all=new Uint8Array(await blob.arrayBuffer()),sl=4+4*strength,k=await keys(password,all.slice(0,sl),strength);
+      if(k.check[0]!==all[sl]||k.check[1]!==all[sl+1]) throw new Error("badPw");
+      const secret=all.subarray(sl+2,all.length-10),want=await tag(k.mac,secret);
+      if(want.some((v,i)=>v!==all[all.length-10+i])) throw new Error("broken");
+      blob=new Blob([ctr(k.enc,secret)]);
+    }
     if(method===8) blob=await inflate(blob,"deflate-raw");
     let c=-1;
     for(const r=blob.stream().getReader();;){const {done,value}=await r.read();if(done)break;for(let i=0;i<value.length;i++) c=CRC[(c^value[i])&255]^(c>>>8)}
-    if(((c^-1)>>>0)!==crc) throw new Error("broken");
+    if(!(locked&&crc===0)&&((c^-1)>>>0)!==crc) throw new Error("broken");
     out.push({name,blob});
   }
   return out;
@@ -401,7 +488,7 @@ async function unrar(f,password){
 }
 async function extract(f,password){
   const n=f.name,low=n.toLowerCase(),cut=k=>n.slice(0,-k)||"file";
-  if(low.endsWith(".zip")) return unzip(f);
+  if(low.endsWith(".zip")) return unzip(f,password);
   if(low.endsWith(".rar")) return unrar(f,password);
   if(low.endsWith(".tar")) return untar(f);
   if(low.endsWith(".tar.gz")||low.endsWith(".tgz")) return untar(await inflate(f,"gzip"));
@@ -409,7 +496,32 @@ async function extract(f,password){
   if(low.endsWith(".zz")) return [{name:cut(3),blob:await inflate(f,"deflate")}];
   throw new Error("unknown");
 }
-const resetOpen=()=>{clear("open",$("openOut"));$("openMsg").textContent=""};
+let opened=[];
+const resetOpen=()=>{clear("open",$("openOut"));$("openMsg").textContent="";opened=[];$("saveAll").hidden=true};
+$("saveAll").onclick=async()=>{
+  try{
+    const root=await showDirectoryPicker({mode:"readwrite"});
+    // A new folder each time, so nothing already there gets overwritten
+    const stem=$("arcIn").files[0].name.replace(/\.[^.]+$/,"")||"khafif";
+    let folder=stem;
+    for(let n=2;;n++){
+      try{await root.getDirectoryHandle(folder)}catch(e){if(e.name==="NotFoundError") break;if(e.name!=="TypeMismatchError") throw e}
+      folder=stem+" ("+n+")";
+    }
+    const top=await root.getDirectoryHandle(folder,{create:true}),used=new Set();
+    for(const {name,blob} of opened){
+      const parts=name.split(/[\\/]/).filter(x=>x&&x!=="."&&x!=="..");
+      let file=parts.pop()||"file",dir=top;
+      for(const d of parts) dir=await dir.getDirectoryHandle(d,{create:true});
+      const base=file;
+      for(let n=2;used.has(parts.join("/")+"/"+file.toLowerCase());n++) file=n+" "+base;
+      used.add(parts.join("/")+"/"+file.toLowerCase());
+      const w=await (await dir.getFileHandle(file,{create:true})).createWritable();
+      await blob.stream().pipeTo(w);
+    }
+    $("openMsg").textContent=t("saved");
+  }catch(e){if(e.name!=="AbortError") $("openMsg").textContent=t("saveFail")}
+};
 $("arcIn").onchange=()=>{$("unpack").disabled=!$("arcIn").files.length;resetOpen()};
 $("unpack").onclick=async()=>{
   resetOpen();
@@ -422,13 +534,19 @@ $("unpack").onclick=async()=>{
     for(const {name,blob} of list){
       const li=el("li"),a=link("open",blob,name.split(/[\\/]/).pop()||"file");
       li.append(el("span",name+" · "+kb(blob.size)));$("openOut").append(li);
-      // Only a single file is saved automatically; browsers block many at once
-      if(list.length===1) save(li,a); else li.append(a);
+      li.append(a);
     }
-  }catch(e){$("openMsg").textContent=t(e.message==="unknown"?"unknown":"broken")}
+    opened=list;$("saveAll").hidden=!(list.length>1&&window.showDirectoryPicker);
+  }catch(e){$("openMsg").textContent=t(["unknown","badPw"].includes(e.message)?e.message:"broken")}
   $("open").inert=false;$("lang").disabled=false;
 };
 apply();gen();
+// Opened from the computer's "Open with" menu (installed app)
+if("launchQueue" in window) launchQueue.setConsumer(async p=>{
+  if(!p.files.length) return;
+  const box=new DataTransfer();box.items.add(await p.files[0].getFile());
+  $("tabOpen").click();$("arcIn").files=box.files;$("arcIn").onchange();
+});
 if("serviceWorker" in navigator){
   const sw=navigator.serviceWorker,ask=()=>sw.ready.then(r=>r.active.postMessage("check"));
   sw.onmessage=e=>{offlineState=e.data.ready?"ready":"saving";showOffline()};

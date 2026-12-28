@@ -1,6 +1,6 @@
 // Saved copy first (instant on a weak connection), refreshed in the background
 const CACHE="khafif-v2";
-const FILES=["./",
+const FILES=["./","manifest.webmanifest","icon-192.png","icon-512.png",
 "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js",
 "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js",
 "https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm",
