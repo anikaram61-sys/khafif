@@ -1,0 +1,36 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'index.html', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Put the site and its libraries inside the app
+        run: |
+          A=android/app/src/main/assets
+          mkdir -p $A android/app/src/main/res/mipmap-xxxhdpi
+          cp index.html $A/
+          cp icon-192.png android/app/src/main/res/mipmap-xxxhdpi/icon.png
+          get() { curl -fsSL --retry 3 -o "$A/$1" "$2"; }
+          get pdf-lib.js https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js
+          get qrcode.js https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js
+          get mediabunny.js https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm
+          get unrar.js https://cdn.jsdelivr.net/npm/node-unrar-js@2.0.2/esm/index.esm.js/+esm
+          get unrar.wasm https://cdn.jsdelivr.net/npm/node-unrar-js@2.0.2/esm/js/unrar.wasm
+      - run: gradle -p android assembleDebug --no-daemon
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk khafif.apk
+          gh release create "apk-$GITHUB_RUN_NUMBER" khafif.apk --title "خفيف 1.$GITHUB_RUN_NUMBER" --notes "تطبيق أندرويد" --latest

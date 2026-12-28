@@ -126,6 +126,7 @@ function clear(k,node){urls[k].forEach(URL.revokeObjectURL);urls[k]=[];node.repl
 function link(k,blob,name){const a=el("a",t("save"));a.className="btn";a.href=URL.createObjectURL(blob);urls[k].push(a.href);a.download=name;
   // Where the browser allows it, ask where to save; elsewhere this is a normal download
   a.onclick=async e=>{
+    if(window.KhafifApp){e.preventDefault();await toApp(blob,name);return}
     if(!window.showSaveFilePicker) return;
     e.preventDefault();
     try{
@@ -135,6 +136,25 @@ function link(k,blob,name){const a=el("a",t("save"));a.className="btn";a.href=UR
   };
   return a}
 function save(box,a){box.append(a)}
+// Inside the Android app: hand the file over in pieces
+let sending=false;
+async function toApp(blob,name){
+  if(sending) return;sending=true;
+  try{
+    KhafifApp.begin();
+    for(let p=0;p<blob.size;p+=393216){
+      const u=new Uint8Array(await blob.slice(p,p+393216).arrayBuffer());let s="";
+      for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode(...u.subarray(i,i+32768));
+      KhafifApp.chunk(btoa(s));
+    }
+    KhafifApp.end(name);
+  }finally{sending=false}
+}
+async function openIncoming(name){
+  const blob=await (await fetch("incoming")).blob(),box=new DataTransfer();
+  box.items.add(new File([blob],name));
+  $("tabOpen").click();$("arcIn").files=box.files;$("arcIn").onchange();
+}
 let offlineState="";
 const showOffline=()=>$("offline").textContent=offlineState?t(offlineState):"";
 function apply(){
@@ -541,13 +561,14 @@ $("unpack").onclick=async()=>{
   $("open").inert=false;$("lang").disabled=false;
 };
 apply();gen();
+if(window.KhafifApp){offlineState="ready";showOffline()}
 // Opened from the computer's "Open with" menu (installed app)
 if("launchQueue" in window) launchQueue.setConsumer(async p=>{
   if(!p.files.length) return;
   const box=new DataTransfer();box.items.add(await p.files[0].getFile());
   $("tabOpen").click();$("arcIn").files=box.files;$("arcIn").onchange();
 });
-if("serviceWorker" in navigator){
+if("serviceWorker" in navigator&&!window.KhafifApp){
   const sw=navigator.serviceWorker,ask=()=>sw.ready.then(r=>r.active.postMessage("check"));
   sw.onmessage=e=>{offlineState=e.data.ready?"ready":"saving";showOffline()};
   sw.register("sw.js").then(()=>{offlineState="saving";showOffline();ask()}).catch(()=>{});
