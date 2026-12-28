@@ -18,7 +18,7 @@ self.addEventListener("message",e=>e.waitUntil(fill().then(async()=>{
   e.source.postMessage({ready:have.every(Boolean)});
 })));
 self.addEventListener("fetch",e=>{
-  if(e.request.method!=="GET"||!e.request.url.startsWith("http")) return;
+  if(e.request.method!=="GET"||!e.request.url.startsWith("http")||e.request.url.includes("abacus.")) return;
   const fresh=fetch(e.request).then(async r=>{
     if(r.ok) await (await caches.open(CACHE)).put(e.request,r.clone());
     return r;

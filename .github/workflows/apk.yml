@@ -1,13 +1,13 @@
-name: Build APK
+name: Build apps
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'index.html', '.github/workflows/apk.yml']
+    paths: ['android/**', 'desktop/**', 'index.html', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  build:
+  apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,9 +28,41 @@ jobs:
           get unrar.js https://cdn.jsdelivr.net/npm/node-unrar-js@2.0.2/esm/index.esm.js/+esm
           get unrar.wasm https://cdn.jsdelivr.net/npm/node-unrar-js@2.0.2/esm/js/unrar.wasm
       - run: gradle -p android assembleDebug --no-daemon
-      - name: Publish the APK
-        env:
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk khafif.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: khafif.apk }
+  desktop:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { working-directory: desktop, shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install
+      - run: node prepare.js
+      - name: Self test
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a npx electron . --smoke --no-sandbox; else npx electron . --smoke; fi
+        timeout-minutes: 5
+      - run: npx electron-builder --publish never -c.extraMetadata.version=1.0.$GITHUB_RUN_NUMBER
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            desktop/dist/khafif-setup.exe
+            desktop/dist/khafif.AppImage
+            desktop/dist/khafif.deb
+  release:
+    needs: [apk, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk khafif.apk
-          gh release create "apk-$GITHUB_RUN_NUMBER" khafif.apk --title "خفيف 1.$GITHUB_RUN_NUMBER" --notes "تطبيق أندرويد" --latest
+          gh release create "v1.0.$GITHUB_RUN_NUMBER" files/* -R "$GITHUB_REPOSITORY" --title "خفيف 1.0.$GITHUB_RUN_NUMBER" --notes "Android, Windows, Linux" --latest

@@ -24,9 +24,6 @@ input[type=text],input[type=password],textarea{width:100%;font:inherit;padding:1
 canvas#qrC{max-width:100%;background:#fff;border-radius:12px;margin:12px 0;display:block}
 #pw{direction:ltr;font-family:monospace;font-size:1.1rem;text-align:center;margin:12px 0}
 .full{width:100%;margin-top:8px}
-#ad{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
-#ad>div{background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:420px;text-align:center}
-#adImg{max-width:100%;max-height:55vh;border-radius:10px}
 nav button[aria-selected=true]{border-color:var(--acc);color:var(--acc);font-weight:700}
 .drop{display:block;border:2px dashed var(--line);border-radius:16px;padding:28px 12px;text-align:center;background:var(--card);cursor:pointer}
 .drop input{display:block;margin:12px auto 0;max-width:100%}
@@ -113,14 +110,14 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 <input id="pw" type="text" readonly aria-label="password">
 <button class="full" id="copy" data-t="copy"></button>
 </section>
+<p id="visits" style="text-align:center;margin-top:32px" hidden><span data-t="visits"></span> <b id="count"></b></p>
 </main>
-<div id="ad" role="dialog" aria-modal="true" hidden><div><small data-t="adLabel"></small><p><a id="adLink" rel="noopener"><img id="adImg" alt=""><br><b id="adText"></b></a></p><button class="primary" id="adClose" data-t="close"></button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const T={
-ar:{name:"خفيف",adLabel:"إعلان",close:"إغلاق ✕",tOpen:"فك الضغط",pickArc:"اختار ملف مضغوط",pwd:"كلمة السر (إذا الملف محمي):",lock:"كلمة سر لحماية الملف (اختياري، لصيغة ZIP):",lockBig:"الحماية بكلمة سر متاحة لملفات حتى 500 ميغا.",badPw:"كلمة السر غلط أو ناقصة.",saveAll:"احفظ الكل بمجلد…",saved:"انحفظ ✓",saveFail:"ما قدرت أحفظ كل الملفات. جرّب مجلد تاني.",unpack:"فك الضغط",openHint:"الصيغ: ZIP وRAR وGZIP وTAR وTAR.GZ وZLIB. أما الصور والفيديو المصغّرين فبيفتحوا متل ما هنن، وما بترجع جودتهم الأصلية.",files:"عدد الملفات: ",unknown:"صيغة غير مدعومة.",broken:"ما قدرت أفك الملف. ممكن يكون تالف، أو محمي بكلمة سر غلط، أو من نوع غير مدعوم.",ready:"✓ جاهز للعمل بلا نت",saving:"عم نحفظ الأدوات على جهازك لتشتغل بلا نت…",tFiles:"ضغط الملفات",pickAny:"اختار أي ملف",format:"الصيغة:",target:"الحجم المطلوب من الأصلي (تقريباً):",pack:"اضغط الملف",fJpg:"JPG (للصور)",fWebp:"WebP (للصور)",fMp4:"MP4 (للفيديو، تجريبي)",fWebm:"WebM (للفيديو، تجريبي)",hint:"الفيديو والصور بيصغروا كتير مع نقص بالجودة. النصوص والجداول بتصغر كتير بدون أي نقص. أما الملفات المضغوطة أصلاً (مثل MP4 وJPG وZIP) فما بتصغر تقريباً بصيغ ZIP وGZIP.",notSmaller:"ما صغر الملف. إذا كان فيديو أو صورة، جرّب صيغة الفيديو أو الصور.",noVideo:"ما قدرت أضغط الفيديو على هالمتصفح. جرّب Chrome محدّث أو الصيغة التانية.",tooBig:"الملف أكبر من 4 جيجا، وصيغة ZIP هون ما بتتحمله.",noZip:"متصفحك قديم وما بيدعم الضغط. حدّثه.",tSplit:"قص PDF",tQr:"رمز QR",tPass:"كلمة سر",toPdf:"حوّل الصور إلى PDF",pickOne:"اختار ملف PDF",pages:"أرقام الصفحات:",cut:"استخرج الصفحات",badRange:"أرقام الصفحات غلط. عدد صفحات الملف: ",qrText:"اكتب نص أو رابط:",mk:"اعمل الرمز",qrLong:"النص طويل كتير",noQr:"أداة QR ما تحمّلت. تأكد من النت وحدّث الصفحة.",len:"الطول:",gen:"ولّد كلمة سر",copy:"انسخ",copied:"انتسخت",other:"English",tag:"أدوات ملفات مجانية. ملفاتك بتبقى على جهازك وما بتنرفع على أي سيرفر.",tImg:"ضغط الصور",tPdf:"دمج PDF",pickImg:"اختار صورة أو أكتر",pickPdf:"اختار ملفين PDF أو أكتر",quality:"الجودة:",size:"أقصى بُعد:",orig:"الحجم الأصلي",compress:"اضغط الصور",merge:"ادمج الملفات",save:"حفظ…",same:"مضغوطة أصلاً، ما صغرت",bad:"ما قدرت أفتح الملف",working:"عم نشتغل…",done:"جاهز",noLib:"أداة الدمج ما تحمّلت. تأكد من النت وحدّث الصفحة.",pdfErr:"ملف تالف أو محمي بكلمة سر: "},
-en:{name:"Khafif",adLabel:"Advertisement",close:"Close ✕",tOpen:"Extract",pickArc:"Choose a compressed file",pwd:"Password (if the file is protected):",lock:"Password to protect the file (optional, ZIP):",lockBig:"Password protection works for files up to 500 MB.",badPw:"Wrong or missing password.",saveAll:"Save all to a folder…",saved:"Saved ✓",saveFail:"Could not save all files. Try another folder.",unpack:"Extract",openHint:"Formats: ZIP, RAR, GZIP, TAR, TAR.GZ and ZLIB. Shrunk images and videos open as they are; their original quality cannot be restored.",files:"Files: ",unknown:"Unsupported format.",broken:"Could not extract. The file may be damaged, have a wrong password, or be an unsupported kind.",ready:"✓ Ready to work offline",saving:"Saving the tools on your device for offline use…",tFiles:"Compress files",pickAny:"Choose any file",format:"Format:",target:"Target size, share of original (approx.):",pack:"Compress file",fJpg:"JPG (images)",fWebp:"WebP (images)",fMp4:"MP4 (video, beta)",fWebm:"WebM (video, beta)",hint:"Video and images shrink a lot, with some quality loss. Text and tables shrink a lot with no loss. Already compressed files (MP4, JPG, ZIP) barely shrink as ZIP or GZIP.",notSmaller:"The file did not get smaller. For video or images, try a video or image format.",noVideo:"This browser could not compress the video. Try an up to date Chrome or the other format.",tooBig:"ZIP here does not support files over 4 GB.",noZip:"Your browser does not support compression. Please update it.",tSplit:"Split PDF",tQr:"QR code",tPass:"Password",toPdf:"Images to PDF",pickOne:"Choose a PDF",pages:"Page numbers:",cut:"Extract pages",badRange:"Invalid page numbers. Pages in file: ",qrText:"Type text or a link:",mk:"Create code",qrLong:"Text is too long",noQr:"The QR tool did not load. Check your connection and reload.",len:"Length:",gen:"Generate password",copy:"Copy",copied:"Copied",other:"العربية",tag:"Free file tools. Your files stay on your device and are never uploaded.",tImg:"Compress images",tPdf:"Merge PDF",pickImg:"Choose one or more images",pickPdf:"Choose two or more PDFs",quality:"Quality:",size:"Longest side:",orig:"Original size",compress:"Compress",merge:"Merge files",save:"Save…",same:"Already compressed, not smaller",bad:"Could not open this file",working:"Working…",done:"Ready",noLib:"The merge tool did not load. Check your connection and reload.",pdfErr:"Damaged or password-protected file: "}};
+ar:{name:"خفيف",visits:"عدد الزوار:",tOpen:"فك الضغط",pickArc:"اختار ملف مضغوط",pwd:"كلمة السر (إذا الملف محمي):",lock:"كلمة سر لحماية الملف (اختياري، لصيغة ZIP):",lockBig:"الحماية بكلمة سر متاحة لملفات حتى 500 ميغا.",badPw:"كلمة السر غلط أو ناقصة.",saveAll:"احفظ الكل بمجلد…",saved:"انحفظ ✓",saveFail:"ما قدرت أحفظ كل الملفات. جرّب مجلد تاني.",unpack:"فك الضغط",openHint:"الصيغ: ZIP وRAR وGZIP وTAR وTAR.GZ وZLIB. أما الصور والفيديو المصغّرين فبيفتحوا متل ما هنن، وما بترجع جودتهم الأصلية.",files:"عدد الملفات: ",unknown:"صيغة غير مدعومة.",broken:"ما قدرت أفك الملف. ممكن يكون تالف، أو محمي بكلمة سر غلط، أو من نوع غير مدعوم.",ready:"✓ جاهز للعمل بلا نت",saving:"عم نحفظ الأدوات على جهازك لتشتغل بلا نت…",tFiles:"ضغط الملفات",pickAny:"اختار أي ملف",format:"الصيغة:",target:"الحجم المطلوب من الأصلي (تقريباً):",pack:"اضغط الملف",fJpg:"JPG (للصور)",fWebp:"WebP (للصور)",fMp4:"MP4 (للفيديو، تجريبي)",fWebm:"WebM (للفيديو، تجريبي)",hint:"الفيديو والصور بيصغروا كتير مع نقص بالجودة. النصوص والجداول بتصغر كتير بدون أي نقص. أما الملفات المضغوطة أصلاً (مثل MP4 وJPG وZIP) فما بتصغر تقريباً بصيغ ZIP وGZIP.",notSmaller:"ما صغر الملف. إذا كان فيديو أو صورة، جرّب صيغة الفيديو أو الصور.",noVideo:"ما قدرت أضغط الفيديو على هالمتصفح. جرّب Chrome محدّث أو الصيغة التانية.",tooBig:"الملف أكبر من 4 جيجا، وصيغة ZIP هون ما بتتحمله.",noZip:"متصفحك قديم وما بيدعم الضغط. حدّثه.",tSplit:"قص PDF",tQr:"رمز QR",tPass:"كلمة سر",toPdf:"حوّل الصور إلى PDF",pickOne:"اختار ملف PDF",pages:"أرقام الصفحات:",cut:"استخرج الصفحات",badRange:"أرقام الصفحات غلط. عدد صفحات الملف: ",qrText:"اكتب نص أو رابط:",mk:"اعمل الرمز",qrLong:"النص طويل كتير",noQr:"أداة QR ما تحمّلت. تأكد من النت وحدّث الصفحة.",len:"الطول:",gen:"ولّد كلمة سر",copy:"انسخ",copied:"انتسخت",other:"English",tag:"أدوات ملفات مجانية. ملفاتك بتبقى على جهازك وما بتنرفع على أي سيرفر.",tImg:"ضغط الصور",tPdf:"دمج PDF",pickImg:"اختار صورة أو أكتر",pickPdf:"اختار ملفين PDF أو أكتر",quality:"الجودة:",size:"أقصى بُعد:",orig:"الحجم الأصلي",compress:"اضغط الصور",merge:"ادمج الملفات",save:"حفظ…",same:"مضغوطة أصلاً، ما صغرت",bad:"ما قدرت أفتح الملف",working:"عم نشتغل…",done:"جاهز",noLib:"أداة الدمج ما تحمّلت. تأكد من النت وحدّث الصفحة.",pdfErr:"ملف تالف أو محمي بكلمة سر: "},
+en:{name:"Khafif",visits:"Visitors:",tOpen:"Extract",pickArc:"Choose a compressed file",pwd:"Password (if the file is protected):",lock:"Password to protect the file (optional, ZIP):",lockBig:"Password protection works for files up to 500 MB.",badPw:"Wrong or missing password.",saveAll:"Save all to a folder…",saved:"Saved ✓",saveFail:"Could not save all files. Try another folder.",unpack:"Extract",openHint:"Formats: ZIP, RAR, GZIP, TAR, TAR.GZ and ZLIB. Shrunk images and videos open as they are; their original quality cannot be restored.",files:"Files: ",unknown:"Unsupported format.",broken:"Could not extract. The file may be damaged, have a wrong password, or be an unsupported kind.",ready:"✓ Ready to work offline",saving:"Saving the tools on your device for offline use…",tFiles:"Compress files",pickAny:"Choose any file",format:"Format:",target:"Target size, share of original (approx.):",pack:"Compress file",fJpg:"JPG (images)",fWebp:"WebP (images)",fMp4:"MP4 (video, beta)",fWebm:"WebM (video, beta)",hint:"Video and images shrink a lot, with some quality loss. Text and tables shrink a lot with no loss. Already compressed files (MP4, JPG, ZIP) barely shrink as ZIP or GZIP.",notSmaller:"The file did not get smaller. For video or images, try a video or image format.",noVideo:"This browser could not compress the video. Try an up to date Chrome or the other format.",tooBig:"ZIP here does not support files over 4 GB.",noZip:"Your browser does not support compression. Please update it.",tSplit:"Split PDF",tQr:"QR code",tPass:"Password",toPdf:"Images to PDF",pickOne:"Choose a PDF",pages:"Page numbers:",cut:"Extract pages",badRange:"Invalid page numbers. Pages in file: ",qrText:"Type text or a link:",mk:"Create code",qrLong:"Text is too long",noQr:"The QR tool did not load. Check your connection and reload.",len:"Length:",gen:"Generate password",copy:"Copy",copied:"Copied",other:"العربية",tag:"Free file tools. Your files stay on your device and are never uploaded.",tImg:"Compress images",tPdf:"Merge PDF",pickImg:"Choose one or more images",pickPdf:"Choose two or more PDFs",quality:"Quality:",size:"Longest side:",orig:"Original size",compress:"Compress",merge:"Merge files",save:"Save…",same:"Already compressed, not smaller",bad:"Could not open this file",working:"Working…",done:"Ready",noLib:"The merge tool did not load. Check your connection and reload.",pdfErr:"Damaged or password-protected file: "}};
 const $=id=>document.getElementById(id);
 let lang=(navigator.language||"ar").startsWith("ar")?"ar":"en",imgs=[],pdfs=[],urls={open:[],files:[],img:[],pdf:[],i2p:[],split:[],qr:[]};
 const t=k=>T[lang][k];
@@ -131,7 +128,7 @@ function link(k,blob,name){const a=el("a",t("save"));a.className="btn";a.href=UR
   // Where the browser allows it, ask where to save; elsewhere this is a normal download
   a.onclick=async e=>{
     if(window.KhafifApp){e.preventDefault();await toApp(blob,name);return}
-    if(!window.showSaveFilePicker) return;
+    if(desktop||!window.showSaveFilePicker) return;
     e.preventDefault();
     try{
       const w=await (await showSaveFilePicker({suggestedName:name})).createWritable();
@@ -142,6 +139,7 @@ function link(k,blob,name){const a=el("a",t("save"));a.className="btn";a.href=UR
 function save(box,a){box.append(a)}
 // Inside the Android app: hand the file over in pieces
 let sending=false;
+const desktop=navigator.userAgent.includes("Electron");
 async function toApp(blob,name){
   if(sending) return;sending=true;
   try{
@@ -560,42 +558,29 @@ $("unpack").onclick=async()=>{
       li.append(el("span",name+" · "+kb(blob.size)));$("openOut").append(li);
       li.append(a);
     }
-    showAd();
-    opened=list;$("saveAll").hidden=!(list.length>1&&window.showDirectoryPicker);
+    opened=list;$("saveAll").hidden=!(list.length>1&&window.showDirectoryPicker&&!desktop);
   }catch(e){$("openMsg").textContent=t(["unknown","badPw"].includes(e.message)?e.message:"broken")}
   $("open").inert=false;$("lang").disabled=false;
 };
-// Ads come from ads.json, so they can be changed without rebuilding anything
-const SITE="https://anikaram61-sys.github.io/khafif/";
-let ads=[],turn=0;
-try{ads=JSON.parse(localStorage.getItem("ads"))||[]}catch{}
-function loadAds(){
-  fetch(SITE+"ads.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(list=>{
-    if(!Array.isArray(list)) return;
-    ads=list;try{localStorage.setItem("ads",JSON.stringify(list))}catch{}
-  }).catch(()=>{});
-}
-function showAd(){
-  if(!ads.length) return;
-  const ad=ads[turn++%ads.length],web=u=>typeof u==="string"&&u.startsWith("https://")?u:"";
-  $("adText").textContent=ad.text||"";
-  const img=$("adImg");img.hidden=!web(ad.image);img.onerror=()=>img.hidden=true;
-  if(web(ad.image)) img.src=ad.image; else img.removeAttribute("src");
-  if(!window.KhafifApp) $("adLink").target="_blank";
-  if(web(ad.link)) $("adLink").href=ad.link; else $("adLink").removeAttribute("href");
-  $("ad").hidden=false;$("adClose").focus();
-}
-$("adClose").onclick=()=>$("ad").hidden=true;
-loadAds();
 apply();gen();
-if(window.KhafifApp){offlineState="ready";showOffline()}
+// Each device is counted once; offline the line simply stays hidden
+(async()=>{
+  let seen=false;try{seen=!!localStorage.getItem("counted")}catch{}
+  const ask=async what=>{const r=await fetch("https://abacus.jasoncameron.dev/"+what+"/anikaram61-khafif/visitors",{cache:"no-store"});if(!r.ok) throw 0;return (await r.json()).value};
+  try{
+    const n=await (seen?ask("get"):ask("hit"));
+    try{localStorage.setItem("counted","1")}catch{}
+    $("count").textContent=n;$("visits").hidden=false;
+  }catch{}
+})();
+if(window.KhafifApp||desktop){offlineState="ready";showOffline()}
 // Opened from the computer's "Open with" menu (installed app)
 if("launchQueue" in window) launchQueue.setConsumer(async p=>{
   if(!p.files.length) return;
   const box=new DataTransfer();box.items.add(await p.files[0].getFile());
   $("tabOpen").click();$("arcIn").files=box.files;$("arcIn").onchange();
 });
-if("serviceWorker" in navigator&&!window.KhafifApp){
+if("serviceWorker" in navigator&&!window.KhafifApp&&!desktop){
   const sw=navigator.serviceWorker,ask=()=>sw.ready.then(r=>r.active.postMessage("check"));
   sw.onmessage=e=>{offlineState=e.data.ready?"ready":"saving";showOffline()};
   sw.register("sw.js").then(()=>{offlineState="saving";showOffline();ask()}).catch(()=>{});

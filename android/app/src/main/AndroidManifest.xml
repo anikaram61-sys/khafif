@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Only used to fetch the ads; files are never sent anywhere -->
+    <!-- Only used by the visitor counter; files are never sent anywhere -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="خفيف" android:icon="@mipmap/icon" android:allowBackup="false"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">

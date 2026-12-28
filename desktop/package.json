@@ -1,0 +1,20 @@
+{
+  "name": "khafif",
+  "productName": "Khafif",
+  "version": "1.0.0",
+  "description": "Compress, extract and PDF tools",
+  "author": "anikaram61-sys <anikaram61-sys@users.noreply.github.com>",
+  "homepage": "https://anikaram61-sys.github.io/khafif",
+  "main": "main.js",
+  "devDependencies": { "electron": "22.3.27", "electron-builder": "24.13.3" },
+  "build": {
+    "appId": "app.khafif",
+    "files": ["main.js", "app/**"],
+    "directories": { "buildResources": "build" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64", "ia32"] }] },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true,
+      "include": "installer.nsh", "artifactName": "khafif-setup.${ext}" },
+    "linux": { "target": ["AppImage", "deb"], "category": "Utility", "artifactName": "khafif.${ext}",
+      "mimeTypes": ["application/zip", "application/vnd.rar", "application/x-rar", "application/gzip", "application/x-tar", "application/x-compressed-tar", "application/zlib"] }
+  }
+}

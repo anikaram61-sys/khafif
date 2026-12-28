@@ -47,9 +47,7 @@ public class MainActivity extends Activity {
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                if (r.getUrl().toString().startsWith(HOME)) return false;
-                openOutside(r.getUrl());
-                return true;
+                return !r.getUrl().toString().startsWith(HOME);
             }
             @Override
             public void onPageFinished(WebView v, String url) {
@@ -101,14 +99,6 @@ public class MainActivity extends Activity {
         } catch (IOException e) {
             return null;
         }
-    }
-
-    // Ad links open in the phone's browser
-    private void openOutside(Uri url) {
-        if (!"https".equals(url.getScheme())) return;
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, url));
-        } catch (Exception ignored) { }
     }
 
     private void take(Intent i) {
