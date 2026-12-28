@@ -37,6 +37,7 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 <main>
 <header><h1 data-t="name"></h1><button id="lang"></button></header>
 <p data-t="tag"></p>
+<p id="offline" role="status"></p>
 <nav>
 <button id="tabImg" aria-selected="true" data-t="tImg"></button>
 <button id="tabFiles" aria-selected="false" data-t="tFiles"></button>
@@ -101,8 +102,8 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const T={
-ar:{name:"خفيف",tFiles:"ضغط الملفات",pickAny:"اختار أي ملف",format:"الصيغة:",target:"الحجم المطلوب من الأصلي (تقريباً):",pack:"اضغط الملف",fJpg:"JPG (للصور)",fWebp:"WebP (للصور)",fMp4:"MP4 (للفيديو، تجريبي)",fWebm:"WebM (للفيديو، تجريبي)",hint:"الفيديو والصور بيصغروا كتير مع نقص بالجودة. النصوص والجداول بتصغر كتير بدون أي نقص. أما الملفات المضغوطة أصلاً (مثل MP4 وJPG وZIP) فما بتصغر تقريباً بصيغ ZIP وGZIP.",notSmaller:"ما صغر الملف. إذا كان فيديو أو صورة، جرّب صيغة الفيديو أو الصور.",noVideo:"ما قدرت أضغط الفيديو على هالمتصفح. جرّب Chrome محدّث أو الصيغة التانية.",tooBig:"الملف أكبر من 4 جيجا، وصيغة ZIP هون ما بتتحمله.",noZip:"متصفحك قديم وما بيدعم الضغط. حدّثه.",tSplit:"قص PDF",tQr:"رمز QR",tPass:"كلمة سر",toPdf:"حوّل الصور إلى PDF",pickOne:"اختار ملف PDF",pages:"أرقام الصفحات:",cut:"استخرج الصفحات",badRange:"أرقام الصفحات غلط. عدد صفحات الملف: ",qrText:"اكتب نص أو رابط:",mk:"اعمل الرمز",qrLong:"النص طويل كتير",noQr:"أداة QR ما تحمّلت. تأكد من النت وحدّث الصفحة.",len:"الطول:",gen:"ولّد كلمة سر",copy:"انسخ",copied:"انتسخت",other:"English",tag:"أدوات ملفات مجانية. ملفاتك بتبقى على جهازك وما بتنرفع على أي سيرفر.",tImg:"ضغط الصور",tPdf:"دمج PDF",pickImg:"اختار صورة أو أكتر",pickPdf:"اختار ملفين PDF أو أكتر",quality:"الجودة:",size:"أقصى بُعد:",orig:"الحجم الأصلي",compress:"اضغط الصور",merge:"ادمج الملفات",save:"تنزيل",same:"مضغوطة أصلاً، ما صغرت",bad:"ما قدرت أفتح الملف",working:"عم نشتغل…",done:"جاهز",noLib:"أداة الدمج ما تحمّلت. تأكد من النت وحدّث الصفحة.",pdfErr:"ملف تالف أو محمي بكلمة سر: "},
-en:{name:"Khafif",tFiles:"Compress files",pickAny:"Choose any file",format:"Format:",target:"Target size, share of original (approx.):",pack:"Compress file",fJpg:"JPG (images)",fWebp:"WebP (images)",fMp4:"MP4 (video, beta)",fWebm:"WebM (video, beta)",hint:"Video and images shrink a lot, with some quality loss. Text and tables shrink a lot with no loss. Already compressed files (MP4, JPG, ZIP) barely shrink as ZIP or GZIP.",notSmaller:"The file did not get smaller. For video or images, try a video or image format.",noVideo:"This browser could not compress the video. Try an up to date Chrome or the other format.",tooBig:"ZIP here does not support files over 4 GB.",noZip:"Your browser does not support compression. Please update it.",tSplit:"Split PDF",tQr:"QR code",tPass:"Password",toPdf:"Images to PDF",pickOne:"Choose a PDF",pages:"Page numbers:",cut:"Extract pages",badRange:"Invalid page numbers. Pages in file: ",qrText:"Type text or a link:",mk:"Create code",qrLong:"Text is too long",noQr:"The QR tool did not load. Check your connection and reload.",len:"Length:",gen:"Generate password",copy:"Copy",copied:"Copied",other:"العربية",tag:"Free file tools. Your files stay on your device and are never uploaded.",tImg:"Compress images",tPdf:"Merge PDF",pickImg:"Choose one or more images",pickPdf:"Choose two or more PDFs",quality:"Quality:",size:"Longest side:",orig:"Original size",compress:"Compress",merge:"Merge files",save:"Download",same:"Already compressed, not smaller",bad:"Could not open this file",working:"Working…",done:"Ready",noLib:"The merge tool did not load. Check your connection and reload.",pdfErr:"Damaged or password-protected file: "}};
+ar:{name:"خفيف",ready:"✓ جاهز للعمل بلا نت",saving:"عم نحفظ الأدوات على جهازك لتشتغل بلا نت…",tFiles:"ضغط الملفات",pickAny:"اختار أي ملف",format:"الصيغة:",target:"الحجم المطلوب من الأصلي (تقريباً):",pack:"اضغط الملف",fJpg:"JPG (للصور)",fWebp:"WebP (للصور)",fMp4:"MP4 (للفيديو، تجريبي)",fWebm:"WebM (للفيديو، تجريبي)",hint:"الفيديو والصور بيصغروا كتير مع نقص بالجودة. النصوص والجداول بتصغر كتير بدون أي نقص. أما الملفات المضغوطة أصلاً (مثل MP4 وJPG وZIP) فما بتصغر تقريباً بصيغ ZIP وGZIP.",notSmaller:"ما صغر الملف. إذا كان فيديو أو صورة، جرّب صيغة الفيديو أو الصور.",noVideo:"ما قدرت أضغط الفيديو على هالمتصفح. جرّب Chrome محدّث أو الصيغة التانية.",tooBig:"الملف أكبر من 4 جيجا، وصيغة ZIP هون ما بتتحمله.",noZip:"متصفحك قديم وما بيدعم الضغط. حدّثه.",tSplit:"قص PDF",tQr:"رمز QR",tPass:"كلمة سر",toPdf:"حوّل الصور إلى PDF",pickOne:"اختار ملف PDF",pages:"أرقام الصفحات:",cut:"استخرج الصفحات",badRange:"أرقام الصفحات غلط. عدد صفحات الملف: ",qrText:"اكتب نص أو رابط:",mk:"اعمل الرمز",qrLong:"النص طويل كتير",noQr:"أداة QR ما تحمّلت. تأكد من النت وحدّث الصفحة.",len:"الطول:",gen:"ولّد كلمة سر",copy:"انسخ",copied:"انتسخت",other:"English",tag:"أدوات ملفات مجانية. ملفاتك بتبقى على جهازك وما بتنرفع على أي سيرفر.",tImg:"ضغط الصور",tPdf:"دمج PDF",pickImg:"اختار صورة أو أكتر",pickPdf:"اختار ملفين PDF أو أكتر",quality:"الجودة:",size:"أقصى بُعد:",orig:"الحجم الأصلي",compress:"اضغط الصور",merge:"ادمج الملفات",save:"تنزيل",same:"مضغوطة أصلاً، ما صغرت",bad:"ما قدرت أفتح الملف",working:"عم نشتغل…",done:"جاهز",noLib:"أداة الدمج ما تحمّلت. تأكد من النت وحدّث الصفحة.",pdfErr:"ملف تالف أو محمي بكلمة سر: "},
+en:{name:"Khafif",ready:"✓ Ready to work offline",saving:"Saving the tools on your device for offline use…",tFiles:"Compress files",pickAny:"Choose any file",format:"Format:",target:"Target size, share of original (approx.):",pack:"Compress file",fJpg:"JPG (images)",fWebp:"WebP (images)",fMp4:"MP4 (video, beta)",fWebm:"WebM (video, beta)",hint:"Video and images shrink a lot, with some quality loss. Text and tables shrink a lot with no loss. Already compressed files (MP4, JPG, ZIP) barely shrink as ZIP or GZIP.",notSmaller:"The file did not get smaller. For video or images, try a video or image format.",noVideo:"This browser could not compress the video. Try an up to date Chrome or the other format.",tooBig:"ZIP here does not support files over 4 GB.",noZip:"Your browser does not support compression. Please update it.",tSplit:"Split PDF",tQr:"QR code",tPass:"Password",toPdf:"Images to PDF",pickOne:"Choose a PDF",pages:"Page numbers:",cut:"Extract pages",badRange:"Invalid page numbers. Pages in file: ",qrText:"Type text or a link:",mk:"Create code",qrLong:"Text is too long",noQr:"The QR tool did not load. Check your connection and reload.",len:"Length:",gen:"Generate password",copy:"Copy",copied:"Copied",other:"العربية",tag:"Free file tools. Your files stay on your device and are never uploaded.",tImg:"Compress images",tPdf:"Merge PDF",pickImg:"Choose one or more images",pickPdf:"Choose two or more PDFs",quality:"Quality:",size:"Longest side:",orig:"Original size",compress:"Compress",merge:"Merge files",save:"Download",same:"Already compressed, not smaller",bad:"Could not open this file",working:"Working…",done:"Ready",noLib:"The merge tool did not load. Check your connection and reload.",pdfErr:"Damaged or password-protected file: "}};
 const $=id=>document.getElementById(id);
 let lang=(navigator.language||"ar").startsWith("ar")?"ar":"en",imgs=[],pdfs=[],urls={files:[],img:[],pdf:[],i2p:[],split:[],qr:[]};
 const t=k=>T[lang][k];
@@ -110,7 +111,11 @@ const kb=n=>n<1048576?Math.ceil(n/1024)+" KB":(n/1048576).toFixed(2)+" MB";
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
 function clear(k,node){urls[k].forEach(URL.revokeObjectURL);urls[k]=[];node.replaceChildren()}
 function link(k,blob,name){const a=el("a",t("save"));a.className="btn";a.href=URL.createObjectURL(blob);urls[k].push(a.href);a.download=name;return a}
+function save(box,a){box.append(a);a.click()}
+let offlineState="";
+const showOffline=()=>$("offline").textContent=offlineState?t(offlineState):"";
 function apply(){
+  showOffline();
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
   $("lang").textContent=t("other");clear("img",$("imgOut"));clear("pdf",$("pdfOut"));$("pdfMsg").textContent="";list();
@@ -142,7 +147,7 @@ $("go").onclick=async()=>{
       if(b.size>=f.size){s.textContent=f.name+" · "+t("same");continue}
       s.textContent=f.name+" · "+kb(f.size)+" ← "+kb(b.size);
       if(lang==="en") s.textContent=f.name+" · "+kb(f.size)+" → "+kb(b.size);
-      li.append(link("img",b,f.name.replace(/\.[^.]+$/,"")+"-small.jpg"));
+      save(li,link("img",b,f.name.replace(/\.[^.]+$/,"")+"-small.jpg"));
     }catch{s.textContent=f.name+" · "+t("bad")}
   }
   $("go").disabled=$("toPdf").disabled=$("imgIn").disabled=$("lang").disabled=false;
@@ -169,7 +174,7 @@ $("merge").onclick=async()=>{
       (await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));
     }
     const b=new Blob([await out.save()],{type:"application/pdf"});
-    $("pdfOut").append(link("pdf",b,"merged.pdf"));$("pdfMsg").textContent=t("done")+" · "+kb(b.size);
+    save($("pdfOut"),link("pdf",b,"merged.pdf"));$("pdfMsg").textContent=t("done")+" · "+kb(b.size);
   }catch{$("pdfMsg").textContent=t("pdfErr")+cur}
   $("pdf").inert=false;$("lang").disabled=false;
 };
@@ -185,7 +190,7 @@ $("toPdf").onclick=async()=>{
       out.addPage([w,h]).drawImage(pic,{x:0,y:0,width:w,height:h});
     }
     const b=new Blob([await out.save()],{type:"application/pdf"});
-    $("i2pOut").append(link("i2p",b,"images.pdf"));$("i2pMsg").textContent=t("done")+" · "+kb(b.size);
+    save($("i2pOut"),link("i2p",b,"images.pdf"));$("i2pMsg").textContent=t("done")+" · "+kb(b.size);
   }catch{$("i2pMsg").textContent=t("bad")+": "+cur}
   $("img").inert=false;$("lang").disabled=false;
 };
@@ -213,7 +218,7 @@ $("cut").onclick=async()=>{
       const out=await PDFLib.PDFDocument.create();
       (await out.copyPages(src,pages)).forEach(p=>out.addPage(p));
       const b=new Blob([await out.save()],{type:"application/pdf"});
-      $("splitOut").append(link("split",b,"pages.pdf"));$("splitMsg").textContent=t("done")+" · "+kb(b.size);
+      save($("splitOut"),link("split",b,"pages.pdf"));$("splitMsg").textContent=t("done")+" · "+kb(b.size);
     }
   }catch{$("splitMsg").textContent=t("pdfErr")+f.name}
   $("split").inert=false;$("lang").disabled=false;
@@ -327,14 +332,19 @@ $("pack").onclick=async()=>{
     else{b=await shrinkVideo(f,fmt,+$("ratio").value);name=stem+"-small."+fmt}
     const arrow=lang==="ar"?" ← ":" → ";
     $("filesMsg").textContent=b.size<f.size?kb(f.size)+arrow+kb(b.size):t("notSmaller");
-    if(b.size<f.size) $("filesOut").append(link("files",b,name));
+    if(b.size<f.size) save($("filesOut"),link("files",b,name));
   }catch(e){
     $("filesMsg").textContent=["tooBig","noVideo"].includes(e.message)?t(e.message):video()?t("noVideo"):t("bad");
   }
   $("files").inert=false;$("lang").disabled=false;
 };
 apply();gen();
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator){
+  const sw=navigator.serviceWorker,ask=()=>sw.ready.then(r=>r.active.postMessage("check"));
+  sw.onmessage=e=>{offlineState=e.data.ready?"ready":"saving";showOffline()};
+  sw.register("sw.js").then(()=>{offlineState="saving";showOffline();ask()}).catch(()=>{});
+  addEventListener("online",ask);
+}
 </script>
 </body>
 </html>
