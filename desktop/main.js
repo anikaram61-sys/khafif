@@ -27,7 +27,13 @@ async function selfTest() {
     await import("khafif://app/mediabunny.js");
     await import("khafif://app/unrar.js");
     await WebAssembly.compile(await (await fetch("unrar.wasm")).arrayBuffer());
-    return "ok";
+    const two=await extract(new File([await zip([new File(["1"],"a.txt"),new File(["2"],"a.txt")])],"m.zip"));
+    if(two.length!==2||await two[1].blob.text()!=="2") return "multi zip failed";
+    const big=el("canvas");big.width=big.height=1500;
+    const x=big.getContext("2d");for(let i=0;i<4000;i++){x.fillStyle="hsl("+i%360+",60%,50%)";x.fillRect(i*37%1500,i*91%1500,30,30)}
+    const doc=await pdfFrom([{blob:await jpeg(big,1),w:595,h:595}]);
+    const less=await shrinkPdf(doc,80,0.5,()=>{});
+    if(!(less.size<doc.size)) return "pdf compress failed "+doc.size+" "+less.size;
   })()`).catch(e => String(e));
   console.log("self test:", result);
   app.exit(result === "ok" ? 0 : 1);

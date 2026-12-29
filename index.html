@@ -46,6 +46,9 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 <button id="tabFiles" aria-selected="false" data-t="tFiles"></button>
 <button id="tabOpen" aria-selected="false" data-t="tOpen"></button>
 <button id="tabPdf" aria-selected="false" data-t="tPdf"></button>
+<button id="tabShrink" aria-selected="false" data-t="tShrink"></button>
+<button id="tabScan" aria-selected="false" data-t="tScan"></button>
+<button id="tabAudio" aria-selected="false" data-t="tAudio"></button>
 <button id="tabSplit" aria-selected="false" data-t="tSplit"></button>
 <button id="tabQr" aria-selected="false" data-t="tQr"></button>
 <button id="tabPass" aria-selected="false" data-t="tPass"></button>
@@ -62,13 +65,14 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 </section>
 
 <section id="files" hidden>
-<label class="drop"><b data-t="pickAny"></b><input id="anyIn" type="file"></label>
+<label class="drop"><b data-t="pickAny"></b><input id="anyIn" type="file" multiple></label>
+<label class="row" id="dirRow"><span data-t="orDir"></span> <input id="dirIn" type="file" webkitdirectory></label>
 <label class="row"><span data-t="format"></span><select id="fmt">
 <option value="zip">ZIP</option><option value="gz">GZIP (.gz)</option><option value="tgz">TAR.GZ</option><option value="zz">ZLIB (.zz)</option>
 <option value="jpg" data-t="fJpg"></option><option value="webp" data-t="fWebp"></option>
 <option value="mp4" data-t="fMp4"></option><option value="webm" data-t="fWebm"></option>
 </select></label>
-<label class="row" id="ratioRow" hidden><span data-t="target"></span><select id="ratio"><option value="0.5">50%</option><option value="0.25" selected>25%</option><option value="0.1">10%</option></select></label>
+<label class="row" id="ratioRow" hidden><span data-t="target"></span><select id="ratio"><option value="0.5">50%</option><option value="0.25" selected>25%</option><option value="0.1">10%</option><option value="wa" data-t="wa"></option></select></label>
 <label class="row" id="lockRow"><span data-t="lock"></span><input id="lock" type="text" dir="ltr" autocomplete="off"></label>
 <p data-t="hint"></p>
 <button class="primary" id="pack" disabled data-t="pack"></button>
@@ -90,6 +94,29 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 <p id="pdfMsg" role="status"></p>
 <div id="pdfOut"></div>
 </section>
+<section id="shrink" hidden>
+<label class="drop"><b data-t="pickOne"></b><input id="shrinkIn" type="file" accept="application/pdf"></label>
+<label class="row"><span data-t="level"></span><select id="level"><option value="150,0.7" data-t="good"></option><option value="110,0.6" selected data-t="mid"></option><option value="80,0.5" data-t="small"></option></select></label>
+<p data-t="shrinkHint"></p>
+<button class="primary" id="shrinkGo" disabled data-t="shrinkGo"></button>
+<p id="shrinkMsg" role="status"></p><div id="shrinkOut"></div>
+</section>
+
+<section id="scan" hidden>
+<label class="drop"><b data-t="shoot"></b><input id="camIn" type="file" accept="image/*" capture="environment"></label>
+<label class="row"><span data-t="orGallery"></span> <input id="galIn" type="file" accept="image/*" multiple></label>
+<label class="row"><input id="bw" type="checkbox" checked> <span data-t="bw"></span></label>
+<ul id="scanList"></ul>
+<button class="primary" id="scanGo" disabled data-t="scanGo"></button>
+<p id="scanMsg" role="status"></p><div id="scanOut"></div>
+</section>
+
+<section id="audio" hidden>
+<label class="drop"><b data-t="pickVideo"></b><input id="vidIn" type="file" accept="video/*"></label>
+<button class="primary" id="audioGo" disabled data-t="audioGo"></button>
+<p id="audioMsg" role="status"></p><div id="audioOut"></div>
+</section>
+
 <section id="split" hidden>
 <label class="drop"><b data-t="pickOne"></b><input id="splitIn" type="file" accept="application/pdf"></label>
 <label class="row"><span data-t="pages"></span><input id="range" type="text" dir="ltr" placeholder="1-3, 5"></label>
@@ -114,12 +141,14 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script>
 const T={
-ar:{name:"خفيف",visits:"عدد الزوار:",tOpen:"فك الضغط",pickArc:"اختار ملف مضغوط",pwd:"كلمة السر (إذا الملف محمي):",lock:"كلمة سر لحماية الملف (اختياري، لصيغة ZIP):",lockBig:"الحماية بكلمة سر متاحة لملفات حتى 500 ميغا.",badPw:"كلمة السر غلط أو ناقصة.",saveAll:"احفظ الكل بمجلد…",saved:"انحفظ ✓",saveFail:"ما قدرت أحفظ كل الملفات. جرّب مجلد تاني.",unpack:"فك الضغط",openHint:"الصيغ: ZIP وRAR وGZIP وTAR وTAR.GZ وZLIB. أما الصور والفيديو المصغّرين فبيفتحوا متل ما هنن، وما بترجع جودتهم الأصلية.",files:"عدد الملفات: ",unknown:"صيغة غير مدعومة.",broken:"ما قدرت أفك الملف. ممكن يكون تالف، أو محمي بكلمة سر غلط، أو من نوع غير مدعوم.",ready:"✓ جاهز للعمل بلا نت",saving:"عم نحفظ الأدوات على جهازك لتشتغل بلا نت…",tFiles:"ضغط الملفات",pickAny:"اختار أي ملف",format:"الصيغة:",target:"الحجم المطلوب من الأصلي (تقريباً):",pack:"اضغط الملف",fJpg:"JPG (للصور)",fWebp:"WebP (للصور)",fMp4:"MP4 (للفيديو، تجريبي)",fWebm:"WebM (للفيديو، تجريبي)",hint:"الفيديو والصور بيصغروا كتير مع نقص بالجودة. النصوص والجداول بتصغر كتير بدون أي نقص. أما الملفات المضغوطة أصلاً (مثل MP4 وJPG وZIP) فما بتصغر تقريباً بصيغ ZIP وGZIP.",notSmaller:"ما صغر الملف. إذا كان فيديو أو صورة، جرّب صيغة الفيديو أو الصور.",noVideo:"ما قدرت أضغط الفيديو على هالمتصفح. جرّب Chrome محدّث أو الصيغة التانية.",tooBig:"الملف أكبر من 4 جيجا، وصيغة ZIP هون ما بتتحمله.",noZip:"متصفحك قديم وما بيدعم الضغط. حدّثه.",tSplit:"قص PDF",tQr:"رمز QR",tPass:"كلمة سر",toPdf:"حوّل الصور إلى PDF",pickOne:"اختار ملف PDF",pages:"أرقام الصفحات:",cut:"استخرج الصفحات",badRange:"أرقام الصفحات غلط. عدد صفحات الملف: ",qrText:"اكتب نص أو رابط:",mk:"اعمل الرمز",qrLong:"النص طويل كتير",noQr:"أداة QR ما تحمّلت. تأكد من النت وحدّث الصفحة.",len:"الطول:",gen:"ولّد كلمة سر",copy:"انسخ",copied:"انتسخت",other:"English",tag:"أدوات ملفات مجانية. ملفاتك بتبقى على جهازك وما بتنرفع على أي سيرفر.",tImg:"ضغط الصور",tPdf:"دمج PDF",pickImg:"اختار صورة أو أكتر",pickPdf:"اختار ملفين PDF أو أكتر",quality:"الجودة:",size:"أقصى بُعد:",orig:"الحجم الأصلي",compress:"اضغط الصور",merge:"ادمج الملفات",save:"حفظ…",same:"مضغوطة أصلاً، ما صغرت",bad:"ما قدرت أفتح الملف",working:"عم نشتغل…",done:"جاهز",noLib:"أداة الدمج ما تحمّلت. تأكد من النت وحدّث الصفحة.",pdfErr:"ملف تالف أو محمي بكلمة سر: "},
-en:{name:"Khafif",visits:"Visitors:",tOpen:"Extract",pickArc:"Choose a compressed file",pwd:"Password (if the file is protected):",lock:"Password to protect the file (optional, ZIP):",lockBig:"Password protection works for files up to 500 MB.",badPw:"Wrong or missing password.",saveAll:"Save all to a folder…",saved:"Saved ✓",saveFail:"Could not save all files. Try another folder.",unpack:"Extract",openHint:"Formats: ZIP, RAR, GZIP, TAR, TAR.GZ and ZLIB. Shrunk images and videos open as they are; their original quality cannot be restored.",files:"Files: ",unknown:"Unsupported format.",broken:"Could not extract. The file may be damaged, have a wrong password, or be an unsupported kind.",ready:"✓ Ready to work offline",saving:"Saving the tools on your device for offline use…",tFiles:"Compress files",pickAny:"Choose any file",format:"Format:",target:"Target size, share of original (approx.):",pack:"Compress file",fJpg:"JPG (images)",fWebp:"WebP (images)",fMp4:"MP4 (video, beta)",fWebm:"WebM (video, beta)",hint:"Video and images shrink a lot, with some quality loss. Text and tables shrink a lot with no loss. Already compressed files (MP4, JPG, ZIP) barely shrink as ZIP or GZIP.",notSmaller:"The file did not get smaller. For video or images, try a video or image format.",noVideo:"This browser could not compress the video. Try an up to date Chrome or the other format.",tooBig:"ZIP here does not support files over 4 GB.",noZip:"Your browser does not support compression. Please update it.",tSplit:"Split PDF",tQr:"QR code",tPass:"Password",toPdf:"Images to PDF",pickOne:"Choose a PDF",pages:"Page numbers:",cut:"Extract pages",badRange:"Invalid page numbers. Pages in file: ",qrText:"Type text or a link:",mk:"Create code",qrLong:"Text is too long",noQr:"The QR tool did not load. Check your connection and reload.",len:"Length:",gen:"Generate password",copy:"Copy",copied:"Copied",other:"العربية",tag:"Free file tools. Your files stay on your device and are never uploaded.",tImg:"Compress images",tPdf:"Merge PDF",pickImg:"Choose one or more images",pickPdf:"Choose two or more PDFs",quality:"Quality:",size:"Longest side:",orig:"Original size",compress:"Compress",merge:"Merge files",save:"Save…",same:"Already compressed, not smaller",bad:"Could not open this file",working:"Working…",done:"Ready",noLib:"The merge tool did not load. Check your connection and reload.",pdfErr:"Damaged or password-protected file: "}};
+ar:{name:"خفيف",tShrink:"ضغط PDF",tScan:"مسح ورقة",tAudio:"استخراج الصوت",orDir:"أو اختار مجلد كامل:",wa:"تحت 16 ميغا (واتساب)",onlyZip:"لأكتر من ملف اختار صيغة ZIP.",already:"الملف أصلاً أصغر من 16 ميغا.",share:"مشاركة",shareFail:"ما قدرت شارك الملف.",level:"الجودة:",good:"منيحة",mid:"متوسطة",small:"أصغر حجم",shrinkHint:"الصفحات بتتحول لصور، فالنص ما بيعود قابل للنسخ. بينفع خصوصاً للأوراق المصوّرة.",shrinkGo:"صغّر الملف",shoot:"صوّر ورقة",orGallery:"أو اختار من الصور:",bw:"أبيض وأسود (أوضح للأوراق)",scanGo:"اعمل ملف PDF",page:"صفحة ",pickVideo:"اختار فيديو",audioGo:"استخرج الصوت",noAudio:"ما قدرت أستخرج الصوت من هالفيديو.",visits:"عدد الزوار:",tOpen:"فك الضغط",pickArc:"اختار ملف مضغوط",pwd:"كلمة السر (إذا الملف محمي):",lock:"كلمة سر لحماية الملف (اختياري، لصيغة ZIP):",lockBig:"الحماية بكلمة سر متاحة لملفات حتى 500 ميغا.",badPw:"كلمة السر غلط أو ناقصة.",saveAll:"احفظ الكل بمجلد…",saved:"انحفظ ✓",saveFail:"ما قدرت أحفظ كل الملفات. جرّب مجلد تاني.",unpack:"فك الضغط",openHint:"الصيغ: ZIP وRAR وGZIP وTAR وTAR.GZ وZLIB. أما الصور والفيديو المصغّرين فبيفتحوا متل ما هنن، وما بترجع جودتهم الأصلية.",files:"عدد الملفات: ",unknown:"صيغة غير مدعومة.",broken:"ما قدرت أفك الملف. ممكن يكون تالف، أو محمي بكلمة سر غلط، أو من نوع غير مدعوم.",ready:"✓ جاهز للعمل بلا نت",saving:"عم نحفظ الأدوات على جهازك لتشتغل بلا نت…",tFiles:"ضغط الملفات",pickAny:"اختار أي ملف",format:"الصيغة:",target:"الحجم المطلوب من الأصلي (تقريباً):",pack:"اضغط الملف",fJpg:"JPG (للصور)",fWebp:"WebP (للصور)",fMp4:"MP4 (للفيديو، تجريبي)",fWebm:"WebM (للفيديو، تجريبي)",hint:"الفيديو والصور بيصغروا كتير مع نقص بالجودة. النصوص والجداول بتصغر كتير بدون أي نقص. أما الملفات المضغوطة أصلاً (مثل MP4 وJPG وZIP) فما بتصغر تقريباً بصيغ ZIP وGZIP.",notSmaller:"ما صغر الملف. إذا كان فيديو أو صورة، جرّب صيغة الفيديو أو الصور.",noVideo:"ما قدرت أضغط الفيديو على هالمتصفح. جرّب Chrome محدّث أو الصيغة التانية.",tooBig:"الملف أكبر من 4 جيجا، وصيغة ZIP هون ما بتتحمله.",noZip:"متصفحك قديم وما بيدعم الضغط. حدّثه.",tSplit:"قص PDF",tQr:"رمز QR",tPass:"كلمة سر",toPdf:"حوّل الصور إلى PDF",pickOne:"اختار ملف PDF",pages:"أرقام الصفحات:",cut:"استخرج الصفحات",badRange:"أرقام الصفحات غلط. عدد صفحات الملف: ",qrText:"اكتب نص أو رابط:",mk:"اعمل الرمز",qrLong:"النص طويل كتير",noQr:"أداة QR ما تحمّلت. تأكد من النت وحدّث الصفحة.",len:"الطول:",gen:"ولّد كلمة سر",copy:"انسخ",copied:"انتسخت",other:"English",tag:"أدوات ملفات مجانية. ملفاتك بتبقى على جهازك وما بتنرفع على أي سيرفر.",tImg:"ضغط الصور",tPdf:"دمج PDF",pickImg:"اختار صورة أو أكتر",pickPdf:"اختار ملفين PDF أو أكتر",quality:"الجودة:",size:"أقصى بُعد:",orig:"الحجم الأصلي",compress:"اضغط الصور",merge:"ادمج الملفات",save:"حفظ…",same:"مضغوطة أصلاً، ما صغرت",bad:"ما قدرت أفتح الملف",working:"عم نشتغل…",done:"جاهز",noLib:"أداة الدمج ما تحمّلت. تأكد من النت وحدّث الصفحة.",pdfErr:"ملف تالف أو محمي بكلمة سر: "},
+en:{name:"Khafif",tShrink:"Compress PDF",tScan:"Scan paper",tAudio:"Extract audio",orDir:"Or choose a whole folder:",wa:"Under 16 MB (WhatsApp)",onlyZip:"For several files, choose ZIP.",already:"The file is already under 16 MB.",share:"Share",shareFail:"Could not share the file.",level:"Quality:",good:"Good",mid:"Medium",small:"Smallest",shrinkHint:"Pages become images, so text can no longer be copied. Best for scanned papers.",shrinkGo:"Compress",shoot:"Photograph a page",orGallery:"Or choose from photos:",bw:"Black and white (clearer for papers)",scanGo:"Create PDF",page:"Page ",pickVideo:"Choose a video",audioGo:"Extract audio",noAudio:"Could not extract audio from this video.",visits:"Visitors:",tOpen:"Extract",pickArc:"Choose a compressed file",pwd:"Password (if the file is protected):",lock:"Password to protect the file (optional, ZIP):",lockBig:"Password protection works for files up to 500 MB.",badPw:"Wrong or missing password.",saveAll:"Save all to a folder…",saved:"Saved ✓",saveFail:"Could not save all files. Try another folder.",unpack:"Extract",openHint:"Formats: ZIP, RAR, GZIP, TAR, TAR.GZ and ZLIB. Shrunk images and videos open as they are; their original quality cannot be restored.",files:"Files: ",unknown:"Unsupported format.",broken:"Could not extract. The file may be damaged, have a wrong password, or be an unsupported kind.",ready:"✓ Ready to work offline",saving:"Saving the tools on your device for offline use…",tFiles:"Compress files",pickAny:"Choose any file",format:"Format:",target:"Target size, share of original (approx.):",pack:"Compress file",fJpg:"JPG (images)",fWebp:"WebP (images)",fMp4:"MP4 (video, beta)",fWebm:"WebM (video, beta)",hint:"Video and images shrink a lot, with some quality loss. Text and tables shrink a lot with no loss. Already compressed files (MP4, JPG, ZIP) barely shrink as ZIP or GZIP.",notSmaller:"The file did not get smaller. For video or images, try a video or image format.",noVideo:"This browser could not compress the video. Try an up to date Chrome or the other format.",tooBig:"ZIP here does not support files over 4 GB.",noZip:"Your browser does not support compression. Please update it.",tSplit:"Split PDF",tQr:"QR code",tPass:"Password",toPdf:"Images to PDF",pickOne:"Choose a PDF",pages:"Page numbers:",cut:"Extract pages",badRange:"Invalid page numbers. Pages in file: ",qrText:"Type text or a link:",mk:"Create code",qrLong:"Text is too long",noQr:"The QR tool did not load. Check your connection and reload.",len:"Length:",gen:"Generate password",copy:"Copy",copied:"Copied",other:"العربية",tag:"Free file tools. Your files stay on your device and are never uploaded.",tImg:"Compress images",tPdf:"Merge PDF",pickImg:"Choose one or more images",pickPdf:"Choose two or more PDFs",quality:"Quality:",size:"Longest side:",orig:"Original size",compress:"Compress",merge:"Merge files",save:"Save…",same:"Already compressed, not smaller",bad:"Could not open this file",working:"Working…",done:"Ready",noLib:"The merge tool did not load. Check your connection and reload.",pdfErr:"Damaged or password-protected file: "}};
 const $=id=>document.getElementById(id);
-let lang=(navigator.language||"ar").startsWith("ar")?"ar":"en",imgs=[],pdfs=[],urls={open:[],files:[],img:[],pdf:[],i2p:[],split:[],qr:[]};
+let lang=(navigator.language||"ar").startsWith("ar")?"ar":"en",imgs=[],pdfs=[],urls={shrink:[],scan:[],audio:[],open:[],files:[],img:[],pdf:[],i2p:[],split:[],qr:[]};
 const t=k=>T[lang][k];
 const kb=n=>n<1048576?Math.ceil(n/1024)+" KB":(n/1048576).toFixed(2)+" MB";
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
@@ -135,12 +164,22 @@ function link(k,blob,name){const a=el("a",t("save"));a.className="btn";a.href=UR
       await blob.stream().pipeTo(w);a.textContent=t("saved");
     }catch(err){if(err.name!=="AbortError"){a.onclick=null;a.click()}}
   };
-  return a}
+  const box=el("span");box.style.cssText="display:inline-flex;gap:8px;flex-wrap:wrap";box.append(a);
+  const file=new File([blob],name,{type:blob.type||"application/octet-stream"});
+  if(window.KhafifApp||(!desktop&&navigator.canShare&&navigator.canShare({files:[file]}))){
+    const s=el("button",t("share"));
+    s.onclick=async()=>{
+      try{if(window.KhafifApp) await toApp(blob,name,"share"); else await navigator.share({files:[file]})}
+      catch(err){if(err.name!=="AbortError") s.textContent=t("shareFail")}
+    };
+    box.append(s);
+  }
+  return box}
 function save(box,a){box.append(a)}
 // Inside the Android app: hand the file over in pieces
 let sending=false;
 const desktop=navigator.userAgent.includes("Electron");
-async function toApp(blob,name){
+async function toApp(blob,name,how="end"){
   if(sending) return;sending=true;
   try{
     KhafifApp.begin();
@@ -149,7 +188,7 @@ async function toApp(blob,name){
       for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode(...u.subarray(i,i+32768));
       KhafifApp.chunk(btoa(s));
     }
-    KhafifApp.end(name);
+    KhafifApp[how](name);
   }finally{sending=false}
 }
 async function openIncoming(name){
@@ -164,11 +203,11 @@ function apply(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
   $("lang").textContent=t("other");clear("img",$("imgOut"));clear("pdf",$("pdfOut"));$("pdfMsg").textContent="";list();
-  for(const k of ["open","files","i2p","split","qr"]){clear(k,$(k+"Out"));$(k+"Msg").textContent=""}
+  for(const k of ["shrink","scan","audio","open","files","i2p","split","qr"]){clear(k,$(k+"Out"));$(k+"Msg").textContent=""}
   $("qrC").hidden=true;
 }
 $("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";apply()};
-const tabs={tabImg:"img",tabOpen:"open",tabFiles:"files",tabPdf:"pdf",tabSplit:"split",tabQr:"qr",tabPass:"pass"};
+const tabs={tabImg:"img",tabOpen:"open",tabFiles:"files",tabPdf:"pdf",tabShrink:"shrink",tabScan:"scan",tabAudio:"audio",tabSplit:"split",tabQr:"qr",tabPass:"pass"};
 for(const btn in tabs) $(btn).onclick=()=>{
   for(const b in tabs){$(tabs[b]).hidden=b!==btn;$(b).setAttribute("aria-selected",b===btn)}
 };
@@ -295,7 +334,11 @@ $("copy").onclick=async()=>{
 };
 const video=()=>["mp4","webm"].includes($("fmt").value);
 const resetFiles=()=>{clear("files",$("filesOut"));$("filesMsg").textContent=""};
-$("anyIn").onchange=()=>{$("pack").disabled=!$("anyIn").files.length;resetFiles()};
+let chosen=[];
+const pick=(input,other)=>{chosen=[...input.files];other.value="";$("pack").disabled=!chosen.length;resetFiles()};
+$("anyIn").onchange=()=>pick($("anyIn"),$("dirIn"));
+$("dirIn").onchange=()=>pick($("dirIn"),$("anyIn"));
+if(window.KhafifApp||!("webkitdirectory" in $("dirIn"))||/Android|iPhone|iPad/.test(navigator.userAgent)) $("dirRow").hidden=true;
 $("fmt").onchange=()=>{$("ratioRow").hidden=!video();$("lockRow").hidden=$("fmt").value!=="zip";resetFiles()};
 $("ratio").onchange=resetFiles;
 
@@ -351,9 +394,17 @@ async function tag(mac,data){
   const key=await crypto.subtle.importKey("raw",mac,{name:"HMAC",hash:"SHA-1"},false,["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC",key,data)).slice(0,10);
 }
-async function zip(f,password){
-  if(password&&f.size>500*1048576) throw new Error("lockBig");
-  if(f.size>=0xFFFFFFFF) throw new Error("tooBig");
+const rec=(len,fields)=>{const a=new Uint8Array(len),v=new DataView(a.buffer);for(const [o,n,val] of fields) n===2?v.setUint16(o,val,true):v.setUint32(o,val,true);return a};
+async function zip(input,password){
+  const files=[].concat(input),total=files.reduce((n,f)=>n+f.size,0);
+  if(password&&total>500*1048576) throw new Error("lockBig");
+  if(total>=0xF0000000||files.length>65000) throw new Error("tooBig");
+  const body=[],dir=[],used=new Set();let offset=0,dirSize=0;
+  for(const f of files){
+  let path=f.webkitRelativePath||f.name;
+  const first=path;
+  for(let n=2;used.has(path);n++) path=first.replace(/([^\/]*)$/,n+" $1");
+  used.add(path);
   let crc=-1;
   const counted=f.stream().pipeThrough(new TransformStream({transform(chunk,c){
     for(let i=0;i<chunk.length;i++) crc=CRC[(crc^chunk[i])&255]^(crc>>>8);
@@ -361,8 +412,7 @@ async function zip(f,password){
   }}));
   let data=await new Response(counted.pipeThrough(new CompressionStream("deflate-raw"))).blob();
   crc=(crc^-1)>>>0;
-  const name=new TextEncoder().encode(f.name);
-  const rec=(len,fields)=>{const a=new Uint8Array(len),v=new DataView(a.buffer);for(const [o,n,val] of fields) n===2?v.setUint16(o,val,true):v.setUint32(o,val,true);return a};
+  const name=new TextEncoder().encode(path);
   // version, UTF-8 flag, deflate, date 1980-01-01, crc, sizes, name length
   let extra=new Uint8Array(0);
   if(password){
@@ -373,10 +423,12 @@ async function zip(f,password){
   }
   const common=at=>[[at,2,password?51:20],[at+2,2,password?0x801:0x800],[at+4,2,password?99:8],[at+8,2,33],[at+10,4,crc],[at+14,4,data.size],[at+18,4,f.size],[at+22,2,name.length],[at+24,2,extra.length]];
   const local=rec(30,[[0,4,0x04034b50],...common(4)]);
-  const central=rec(46,[[0,4,0x02014b50],[4,2,20],...common(6)]);
-  const offset=30+name.length+extra.length+data.size;
-  const end=rec(22,[[0,4,0x06054b50],[8,2,1],[10,2,1],[12,4,46+name.length+extra.length],[16,4,offset]]);
-  return new Blob([local,name,extra,data,central,name,extra,end],{type:"application/zip"});
+  const central=rec(46,[[0,4,0x02014b50],[4,2,20],...common(6),[42,4,offset]]);
+  body.push(local,name,extra,data);dir.push(central,name,extra);
+  offset+=30+name.length+extra.length+data.size;dirSize+=46+name.length+extra.length;
+  }
+  const end=rec(22,[[0,4,0x06054b50],[8,2,files.length],[10,2,files.length],[12,4,dirSize],[16,4,offset]]);
+  return new Blob([...body,...dir,end],{type:"application/zip"});
 }
 function tar(f){
   const enc=new TextEncoder(),h=new Uint8Array(512),put=(o,str)=>h.set(enc.encode(str),o);
@@ -398,9 +450,10 @@ async function picture(f,type){
   if(!b||b.type!==type) throw new Error("bad");
   return b;
 }
+const media=()=>import("https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm");
 async function shrinkVideo(f,fmt,ratio){
   if(!window.VideoEncoder) throw new Error("noVideo");
-  const M=await import("https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm");
+  const M=await media();
   const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f)});
   const track=await input.getPrimaryVideoTrack(),secs=await input.computeDuration();
   if(!track||!secs) throw new Error("bad");
@@ -420,23 +473,31 @@ async function shrinkVideo(f,fmt,ratio){
   return new Blob([output.target.buffer],{type:"video/"+fmt});
 }
 $("pack").onclick=async()=>{
-  const f=$("anyIn").files[0],fmt=$("fmt").value;
+  const f=chosen[0],fmt=$("fmt").value;
   resetFiles();
+  const folder=(f.webkitRelativePath||"").split("/")[0],many=chosen.length>1||!!folder;
+  if(many&&fmt!=="zip"){$("filesMsg").textContent=t("onlyZip");return}
+  const size=chosen.reduce((n,x)=>n+x.size,0);
+  let ratio=$("ratio").value;
+  if(video()&&ratio==="wa"){
+    ratio=15*1048576/f.size;
+    if(f.size<=16*1048576){$("filesMsg").textContent=t("already");return}
+  }
   if(!window.CompressionStream){$("filesMsg").textContent=t("noZip");return}
   $("files").inert=true;$("lang").disabled=true;$("filesMsg").textContent=t("working");
   try{
     const stem=f.name.replace(/\.[^.]+$/,"");let b,name;
-    if(fmt==="zip"){b=await zip(f,$("lock").value);name=f.name+".zip"}
+    if(fmt==="zip"){b=await zip(many?chosen:f,$("lock").value);name=(many?folder||"khafif":f.name)+".zip"}
     else if(fmt==="gz"){b=await squeeze(f,"gzip");name=f.name+".gz"}
     else if(fmt==="tgz"){b=await squeeze(tar(f),"gzip");name=f.name+".tar.gz"}
     else if(fmt==="zz"){b=await squeeze(f,"deflate");name=f.name+".zz"}
     else if(fmt==="jpg"){b=await picture(f,"image/jpeg");name=stem+"-small.jpg"}
     else if(fmt==="webp"){b=await picture(f,"image/webp");name=stem+"-small.webp"}
-    else{b=await shrinkVideo(f,fmt,+$("ratio").value);name=stem+"-small."+fmt}
+    else{b=await shrinkVideo(f,fmt,+ratio);name=stem+"-small."+fmt}
     const arrow=lang==="ar"?" ← ":" → ";
-    $("filesMsg").textContent=b.size<f.size?kb(f.size)+arrow+kb(b.size):t("notSmaller");
-    const keep=b.size<f.size||(fmt==="zip"&&$("lock").value);
-    if(keep) $("filesMsg").textContent=kb(f.size)+arrow+kb(b.size);
+    // A ZIP of several files or with a password is wanted even when not smaller
+    const keep=b.size<size||(fmt==="zip"&&(many||$("lock").value));
+    $("filesMsg").textContent=keep?kb(size)+arrow+kb(b.size):t("notSmaller");
     if(keep) save($("filesOut"),link("files",b,name));
   }catch(e){
     $("filesMsg").textContent=["tooBig","noVideo","lockBig"].includes(e.message)?t(e.message):video()?t("noVideo"):t("bad");
@@ -561,6 +622,107 @@ $("unpack").onclick=async()=>{
     opened=list;$("saveAll").hidden=!(list.length>1&&window.showDirectoryPicker&&!desktop);
   }catch(e){$("openMsg").textContent=t(["unknown","badPw"].includes(e.message)?e.message:"broken")}
   $("open").inert=false;$("lang").disabled=false;
+};
+const busy=(id,on)=>{$(id).inert=on;$("lang").disabled=on};
+const wipe=k=>{clear(k,$(k+"Out"));$(k+"Msg").textContent=""};
+async function pdfFrom(pages){
+  const out=await PDFLib.PDFDocument.create();
+  for(const {blob,w,h} of pages){
+    const pic=await out.embedJpg(await blob.arrayBuffer());
+    out.addPage([w,h]).drawImage(pic,{x:0,y:0,width:w,height:h});
+  }
+  return new Blob([await out.save()],{type:"application/pdf"});
+}
+const jpeg=(c,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("bad")),"image/jpeg",q));
+async function shrinkPdf(f,dpi,q,progress){
+  const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise,pages=[];
+  for(let n=1;n<=doc.numPages;n++){
+    progress(n,doc.numPages);
+    const page=await doc.getPage(n),size=page.getViewport({scale:1});
+    const view=page.getViewport({scale:Math.min(dpi/72,3000/Math.max(size.width,size.height))});
+    const c=el("canvas");c.width=Math.round(view.width);c.height=Math.round(view.height);
+    await page.render({canvasContext:c.getContext("2d"),viewport:view,background:"#fff"}).promise;
+    pages.push({blob:await jpeg(c,q),w:size.width,h:size.height});
+  }
+  await doc.destroy();
+  return pdfFrom(pages);
+}
+$("shrinkIn").onchange=()=>{$("shrinkGo").disabled=!$("shrinkIn").files.length;wipe("shrink")};
+$("level").onchange=()=>wipe("shrink");
+$("shrinkGo").onclick=async()=>{
+  wipe("shrink");
+  if(!window.PDFLib||!window.pdfjsLib){$("shrinkMsg").textContent=t("noLib");return}
+  const f=$("shrinkIn").files[0],[dpi,q]=$("level").value.split(",").map(Number);
+  busy("shrink",true);$("shrinkMsg").textContent=t("working");
+  try{
+    const b=await shrinkPdf(f,dpi,q,(n,all)=>$("shrinkMsg").textContent=t("working")+" "+n+"/"+all);
+    const arrow=lang==="ar"?" ← ":" → ";
+    $("shrinkMsg").textContent=b.size<f.size?kb(f.size)+arrow+kb(b.size):t("notSmaller");
+    if(b.size<f.size) save($("shrinkOut"),link("shrink",b,f.name.replace(/\.pdf$/i,"")+"-small.pdf"));
+  }catch{$("shrinkMsg").textContent=t("pdfErr")+f.name}
+  busy("shrink",false);
+};
+let sheets=[];
+function listScan(){
+  $("scanList").replaceChildren(...sheets.map((p,n)=>{
+    const li=el("li"),x=el("button","✕");x.onclick=()=>{sheets.splice(n,1);wipe("scan");listScan()};
+    li.append(el("span",t("page")+(n+1)+" · "+kb(p.blob.size)),x);return li;
+  }));
+  $("scanGo").disabled=!sheets.length;
+}
+async function addSheets(input){
+  const files=[...input.files];
+  wipe("scan");busy("scan",true);$("scanMsg").textContent=t("working");
+  let failed="";
+  // Each photo is processed at once, before the next one can replace it
+  for(const f of files){
+    try{
+      const i=await load(f),r=Math.min(1,1800/Math.max(i.width,i.height));
+      const c=el("canvas");c.width=Math.round(i.width*r);c.height=Math.round(i.height*r);
+      const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+      if($("bw").checked) x.filter="grayscale(1) brightness(1.1) contrast(1.4)";
+      x.drawImage(i,0,0,c.width,c.height);
+      // A4 width in points
+      sheets.push({blob:await jpeg(c,0.7),w:595,h:595*c.height/c.width});
+    }catch{failed=f.name}
+  }
+  input.value="";busy("scan",false);$("scanMsg").textContent=failed?t("bad")+": "+failed:"";listScan();
+}
+$("camIn").onchange=()=>addSheets($("camIn"));
+$("galIn").onchange=()=>addSheets($("galIn"));
+$("scanGo").onclick=async()=>{
+  wipe("scan");
+  if(!window.PDFLib){$("scanMsg").textContent=t("noLib");return}
+  busy("scan",true);
+  try{
+    const b=await pdfFrom(sheets);
+    save($("scanOut"),link("scan",b,"scan.pdf"));$("scanMsg").textContent=t("done")+" · "+kb(b.size);
+  }catch{$("scanMsg").textContent=t("bad")}
+  busy("scan",false);
+};
+// Copies the sound track as it is, so nothing is lost and it is fast
+async function audioOf(f){
+  const M=await media();
+  for(const [Format,ext,type] of [[M.Mp4OutputFormat,"m4a","audio/mp4"],[M.WavOutputFormat,"wav","audio/wav"]]){
+    const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f)});
+    const output=new M.Output({format:new Format(),target:new M.BufferTarget()});
+    const job=await M.Conversion.init({input,output,video:{discard:true}});
+    if(!job.isValid||job.discardedTracks.some(d=>d.reason!=="discarded_by_user")) continue;
+    await job.execute();
+    return {blob:new Blob([output.target.buffer],{type}),ext};
+  }
+  throw new Error("noAudio");
+}
+$("vidIn").onchange=()=>{$("audioGo").disabled=!$("vidIn").files.length;wipe("audio")};
+$("audioGo").onclick=async()=>{
+  wipe("audio");const f=$("vidIn").files[0];
+  busy("audio",true);$("audioMsg").textContent=t("working");
+  try{
+    const {blob,ext}=await audioOf(f);
+    save($("audioOut"),link("audio",blob,f.name.replace(/\.[^.]+$/,"")+"."+ext));
+    $("audioMsg").textContent=t("done")+" · "+kb(blob.size);
+  }catch{$("audioMsg").textContent=t("noAudio")}
+  busy("audio",false);
 };
 apply();gen();
 // Each device is counted once; offline the line simply stays hidden

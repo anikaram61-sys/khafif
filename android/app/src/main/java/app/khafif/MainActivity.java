@@ -7,6 +7,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.util.Base64;
+import android.content.ClipData;
+import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -29,6 +31,7 @@ public class MainActivity extends Activity {
     private Uri incoming;
     private boolean loaded;
     private OutputStream temp;
+    private Uri shot;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -60,8 +63,19 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (picker != null) picker.onReceiveValue(null);
                 picker = callback;
-                Intent i = params.createIntent();
-                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                Intent i;
+                shot = null;
+                if (params.isCaptureEnabled()) {
+                    // The camera app writes the photo into our own cache
+                    shot = Files.uri("shot-" + System.currentTimeMillis() + ".jpg");
+                    i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                    i.putExtra(MediaStore.EXTRA_OUTPUT, shot);
+                    i.setClipData(ClipData.newRawUri("", shot));
+                    i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } else {
+                    i = params.createIntent();
+                    i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                }
                 try {
                     startActivityForResult(i, PICK);
                 } catch (Exception e) {
@@ -80,6 +94,8 @@ public class MainActivity extends Activity {
         String asset = null, type = "application/javascript";
         if (url.equals(HOME)) { asset = "index.html"; type = "text/html"; }
         else if (url.contains("/pdf-lib.min.js")) asset = "pdf-lib.js";
+        else if (url.endsWith("/pdf.min.js")) asset = "pdf.js";
+        else if (url.endsWith("/pdf.worker.min.js")) asset = "pdf.worker.js";
         else if (url.contains("/qrcode.min.js")) asset = "qrcode.js";
         else if (url.contains("/mediabunny@")) asset = "mediabunny.js";
         else if (url.endsWith("/unrar.wasm")) { asset = "unrar.wasm"; type = "application/wasm"; }
@@ -136,6 +152,17 @@ public class MainActivity extends Activity {
             temp.write(Base64.decode(data, Base64.DEFAULT));
         }
         @JavascriptInterface
+        public void share(String name) throws IOException {
+            temp.close();
+            String safe = new File(name).getName();
+            try (InputStream in = new FileInputStream(tempFile());
+                 OutputStream out = new FileOutputStream(new File(getCacheDir(), safe))) {
+                byte[] buffer = new byte[65536];
+                for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
+            }
+            runOnUiThread(() -> send(safe));
+        }
+        @JavascriptInterface
         public void end(String name) throws IOException {
             temp.close();
             runOnUiThread(() -> {
@@ -148,11 +175,25 @@ public class MainActivity extends Activity {
         }
     }
 
+    // Hands the finished file to WhatsApp, Telegram and other apps
+    private void send(String name) {
+        String type = Files.mime(name);
+        Uri uri = Files.uri(name);
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType(type);
+        i.putExtra(Intent.EXTRA_STREAM, uri);
+        i.setClipData(ClipData.newRawUri("", uri));
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivity(Intent.createChooser(i, null));
+    }
+
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         if (request == PICK && picker != null) {
             Uri[] uris = null;
-            if (result == RESULT_OK && data != null) {
+            if (shot != null) {
+                if (result == RESULT_OK) uris = new Uri[] { shot };
+            } else if (result == RESULT_OK && data != null) {
                 if (data.getClipData() != null) {
                     uris = new Uri[data.getClipData().getItemCount()];
                     for (int n = 0; n < uris.length; n++) uris[n] = data.getClipData().getItemAt(n).getUri();

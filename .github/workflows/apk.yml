@@ -23,6 +23,8 @@ jobs:
           cp icon-192.png android/app/src/main/res/mipmap-xxxhdpi/icon.png
           get() { curl -fsSL --retry 3 -o "$A/$1" "$2"; }
           get pdf-lib.js https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js
+          get pdf.js https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js
+          get pdf.worker.js https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js
           get qrcode.js https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js
           get mediabunny.js https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm
           get unrar.js https://cdn.jsdelivr.net/npm/node-unrar-js@2.0.2/esm/index.esm.js/+esm
