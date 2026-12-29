@@ -34,6 +34,7 @@ async function selfTest() {
     const doc=await pdfFrom([{blob:await jpeg(big,1),w:595,h:595}]);
     const less=await shrinkPdf(doc,80,0.5,()=>{});
     if(!(less.size<doc.size)) return "pdf compress failed "+doc.size+" "+less.size;
+    return "ok";
   })()`).catch(e => String(e));
   console.log("self test:", result);
   app.exit(result === "ok" ? 0 : 1);
